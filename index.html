@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>かけら帖</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="かけら帖">
+<meta name="theme-color" content="#185461">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script>window.KAKERA_PWA = true;</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600;700&display=swap">
+<style>
+/* VOICE everyday and quiet: a notebook for a story that has not started yet
+   IDEA 400字詰め原稿用紙 with teal ruling; the days you write ink its columns, right to left
+   PICTURE today's ruled strip first; below, the manuscript sheet that fills one column per written day
+   COLOUR Rollbahn cream paper with a 5mm grid, teal #185461 band and ruling, 朱 for today, stars and holes
+   TYPE Shippori Mincho for everything written, Avenir Next / Hiragino Sans for the tools
+   LAYOUT one 760px column: band, strip, question, timer, sheet; tab bar at the foot; phone first */
+:root{color-scheme:light dark;--bg:light-dark(#f4eedd,#0a181c);--card:light-dark(#faf6ea,#0f2227);--ink:light-dark(#26292a,#e3eded);--mute:light-dark(#6a6556,#97aeb1);--teal:light-dark(#185461,#62b4be);--band:light-dark(#185461,#123f48);--rule:light-dark(#e2d8c1,#24474f);--tint:light-dark(#efe7d2,#132d33);--shu:light-dark(#c63f25,#ff7c60);--on:light-dark(#faf6ea,#0a181c);--grid:light-dark(rgba(125,110,80,.17),rgba(98,180,190,.05));--mi:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sa:"Avenir Next","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:5mm 5mm;color:var(--ink);font:16px/1.6 var(--sa);overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+.top{background:var(--band);color:#fff}
+.top .in{max-width:760px;margin:0 auto;padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
+.top h1{margin:0;font:700 26px/1.1 var(--mi);letter-spacing:.04em}
+.sy{font-size:13px;opacity:.82;white-space:nowrap}
+.storyb{margin-left:auto;max-width:60%;min-height:40px;padding:0 14px;border:1px solid rgba(255,255,255,.45);border-radius:999px;background:transparent;color:#fff;font:600 15px/1 var(--mi);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+.note{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:var(--tint);font-size:14px;line-height:1.7}
+.note.err{background:color-mix(in srgb,var(--shu) 14%,var(--bg))}
+.core{margin:18px 2px 2px;font:600 18px/1.7 var(--mi);color:var(--teal);text-wrap:pretty}
+.core small{display:block;font:13px/1.5 var(--sa);color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:16px;margin:14px 0}
+.hd{display:flex;align-items:center;gap:6px 10px;margin:0 0 10px;flex-wrap:wrap}
+.hd h2{margin:0;font:600 19px/1.3 var(--mi)}
+.hd .r{margin-left:auto;font-size:13px;color:var(--mute);white-space:nowrap}
+.pill{padding:1px 10px;border-radius:999px;background:var(--tint);color:var(--teal);font-size:13px;font-weight:600;white-space:nowrap}
+.lead{margin:0;font-size:14px;line-height:1.7;color:var(--mute)}
+.strip{display:block;width:100%;min-height:136px;margin:0;padding:0 4px;border:0;border-radius:0;outline:0;resize:vertical;background:repeating-linear-gradient(transparent 0 33px,var(--rule) 33px 34px);background-attachment:local;font:17px/34px var(--mi);color:var(--ink)}
+.strip:focus{background-image:repeating-linear-gradient(transparent 0 33px,color-mix(in srgb,var(--teal) 55%,transparent) 33px 34px)}
+.strip::placeholder,.body::placeholder{color:var(--mute);opacity:.85}
+.ctx{display:flex;gap:8px;align-items:center;margin:0 0 8px;padding:4px 4px 4px 12px;border-radius:10px;background:var(--tint);font:15px/1.6 var(--mi)}
+.ctx span{flex:1}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.row .lead{flex:1 1 12em}
+.sp{margin-left:auto}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-top:12px;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+@media(min-width:600px){.chips{flex-wrap:wrap;overflow:visible}}
+.chip{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:999px;background:transparent;font-size:14px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--on)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border:1px solid var(--teal);border-radius:12px;background:transparent;color:var(--teal);font-size:15px;font-weight:600;white-space:nowrap}
+.btn.p{background:var(--teal);color:var(--on)}
+.btn.q{border-color:transparent;padding:0 10px}
+.btn.w{border-color:color-mix(in srgb,var(--shu) 55%,transparent);color:var(--shu)}
+.btn.wr{white-space:normal;text-align:left;justify-content:flex-start;line-height:1.5;padding-block:8px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:active:not(:disabled),.chip:active{transform:translateY(1px)}
+:is(.btn,.chip,.ic,.itb,.sb,.sti,.pst,.tabs button,.seg button,.storyb,summary):focus-visible,:is(input,select):focus-visible{outline:3px solid color-mix(in srgb,var(--shu) 60%,transparent);outline-offset:2px}
+.qsrc{margin:0 0 2px;font-size:13px;color:var(--shu);font-weight:600}
+.qq{margin:0 0 4px;font:600 21px/1.65 var(--mi);text-wrap:pretty}
+.go{display:grid;gap:8px}
+.go .btn{flex-direction:column;align-items:flex-start;gap:2px;padding:10px 14px;border-color:var(--rule);color:var(--ink);white-space:normal;text-align:left}
+.go .btn b{font:600 16px/1.45 var(--mi)}
+.go .btn span{font-size:13px;font-weight:400;color:var(--mute)}
+.ms{max-width:560px;margin:10px auto 0}
+.ms svg{display:block}
+.ms .fr{fill:none;stroke:var(--teal);stroke-width:1.5}
+.ms .gl{fill:none;stroke:color-mix(in srgb,var(--teal) 36%,transparent);stroke-width:1}
+.ms .ink{fill:color-mix(in srgb,var(--teal) 82%,transparent)}
+.ms .td{fill:var(--shu)}
+.ms .pen{fill:color-mix(in srgb,var(--shu) 8%,transparent);stroke:var(--shu);stroke-width:1.4;stroke-dasharray:4 3}
+.ms .gyo{fill:var(--teal)}
+.ms text{font:600 13px var(--sa);fill:var(--shu)}
+.ms .new{transform-box:fill-box;transform-origin:center;animation:ink .45s ease-out both}
+@keyframes ink{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+.msl{display:flex;justify-content:space-between;gap:12px;max-width:560px;margin:4px auto 0;font-size:13px;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.stats div{padding:10px 12px;border-radius:12px;background:var(--tint)}
+.stats b{display:block;font:700 26px/1.2 var(--mi);white-space:nowrap}
+.stats small{font:600 14px var(--sa);margin-left:2px}
+.stats span{font-size:13px;color:var(--mute)}
+.rr{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--tint)}
+.rr p{margin:0 0 6px;font:16px/1.8 var(--mi);white-space:pre-wrap;overflow-wrap:anywhere}
+.vh{display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap;margin:22px 0 4px}
+.vh h2{margin:0;font:700 26px/1.2 var(--mi)}
+.vh span{font-size:14px;color:var(--mute)}
+.tools{display:flex;gap:8px;margin:12px 0 0}
+.search{flex:1;min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:12px;background:var(--card);font-size:16px}
+.list{display:grid;gap:10px;margin:12px 0 24px}
+.it{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:12px 8px 4px 14px}
+.itb{display:block;width:100%;padding:0 6px 0 0;border:0;background:transparent;text-align:left}
+.iq{display:block;margin-bottom:2px;font-size:13px;color:var(--mute)}
+.tx{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden;font:16px/1.85 var(--mi);white-space:pre-wrap;overflow-wrap:anywhere}
+.mt{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;margin-top:4px;font-size:13px;color:var(--mute)}
+.ty{color:var(--teal);font-weight:600}
+.star{color:var(--shu)}
+.pst{margin-left:auto;min-width:44px;min-height:40px;border:0;background:transparent;color:var(--shu);font-size:20px;line-height:1}
+.sample{border-style:dashed;opacity:.78}
+.empty{padding:16px;border:1px dashed var(--rule);border-radius:14px;color:var(--mute);font:15px/1.9 var(--mi)}
+.sc{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:10px;background:var(--card);border:1px solid var(--rule);border-radius:14px}
+.mv{display:grid;gap:6px;align-content:start}
+.ic{width:44px;height:40px;border:1px solid var(--rule);border-radius:10px;background:transparent;color:var(--teal);font-size:17px}
+.ic:disabled{opacity:.3;cursor:default}
+.sb{display:block;width:100%;padding:2px 0;border:0;background:transparent;text-align:left}
+.sb h3{margin:0;font:600 17px/1.5 var(--mi)}
+.sb p{margin:2px 0 0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:15px/1.7 var(--mi);color:var(--mute)}
+.ss{display:inline-block;margin-left:6px;padding:0 8px;border:1px solid var(--teal);border-radius:999px;font:600 13px/1.6 var(--sa);color:var(--teal);vertical-align:2px;white-space:nowrap}
+.ss.draft{background:var(--tint)}
+.ss.done{background:var(--teal);color:var(--on)}
+.f{display:grid;gap:4px;margin:0 0 12px}
+.f label{font-size:14px;color:var(--mute)}
+.inp{width:100%;min-height:46px;padding:9px 12px;border:1px solid var(--rule);border-radius:12px;background:var(--card);font-size:16px}
+.inp.mi{font-family:var(--mi)}
+textarea.inp{min-height:80px;resize:vertical;line-height:1.75}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+@media(max-width:420px){.two{grid-template-columns:minmax(0,1fr)}}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.seg button{min-height:44px;padding:0 14px;border:0;background:transparent;font-size:14px;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed=true]{background:var(--teal);color:var(--on)}
+.stl{display:grid;gap:8px}
+.sti{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 10px;width:100%;min-height:56px;padding:8px 14px;border:1px solid var(--rule);border-radius:14px;background:var(--card);text-align:left}
+.sti[aria-current=true]{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.sti b{font:600 16px/1.5 var(--mi);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sti small{grid-column:1;font-size:13px;color:var(--mute)}
+.sti span{grid-row:1/span 2;grid-column:2;font-size:13px;color:var(--mute);white-space:nowrap}
+.vis{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+details.help{margin:14px 0 28px;padding:0 16px;border:1px solid var(--rule);border-radius:16px;background:var(--card)}
+details.help summary{display:flex;align-items:center;min-height:52px;font:600 17px var(--mi);cursor:pointer}
+details.help ol{margin:0 0 8px;padding-left:1.3em;font:15px/1.9 var(--mi)}
+details.help p{margin:0 0 14px;font-size:14px;color:var(--mute)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs .in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.tabs button{display:grid;justify-items:center;align-content:center;gap:2px;min-height:60px;padding:6px 0;border:0;background:transparent;color:var(--mute);font-size:13px;font-weight:600}
+.tabs button[aria-current=page]{color:var(--teal)}
+.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+.tabs button[aria-current=page] svg{fill:color-mix(in srgb,var(--teal) 14%,transparent)}
+body.typing{padding-bottom:16px}
+body.typing .tabs{display:none}
+.ov{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;background:var(--bg)}
+body::before{content:"";position:fixed;top:0;left:0;right:0;z-index:20;height:env(safe-area-inset-top,0px);background:var(--band);pointer-events:none}
+.ob{flex:none;background:var(--band);color:#fff}
+.ob .btn{color:#fff;border-color:rgba(255,255,255,.5)}
+.ob .seg{border-color:rgba(255,255,255,.5)}
+.ob .seg button{color:#fff}
+.ob .seg button+button{border-left-color:rgba(255,255,255,.5)}
+.ob .seg button[aria-pressed=true]{background:#fff;color:#185461}
+.ob .in{max-width:760px;margin:0 auto;padding:max(6px,env(safe-area-inset-top,0px)) 10px 6px;display:flex;align-items:center;gap:8px}
+.ob .k{font:600 17px var(--mi)}
+.ob .n{margin-left:auto;font-size:14px;color:rgba(255,255,255,.85);white-space:nowrap}
+.tm{flex:none;background:color-mix(in srgb,var(--shu) 9%,var(--bg))}
+.tm .in{max-width:760px;margin:0 auto;padding:4px 16px;display:flex;align-items:center;gap:12px;font-size:14px}
+.tm b{min-width:3.2em;font:700 17px var(--sa);color:var(--shu)}
+.tm .bar{flex:1;height:6px;border-radius:3px;background:var(--rule);overflow:hidden}
+.tm .bar i{display:block;width:0;height:100%;background:var(--shu)}
+.oc{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+.oc .in{max-width:760px;margin:0 auto;padding:12px 16px 40px}
+.ti{display:block;width:100%;padding:8px 2px;border:0;border-bottom:1px solid var(--rule);background:transparent;font:600 21px/1.4 var(--mi);outline:0}
+.ti:focus,.su:focus{border-bottom-color:var(--teal)}
+.su{display:block;width:100%;margin-top:4px;padding:8px 2px;border:0;border-bottom:1px dashed var(--rule);background:transparent;font:15px/1.6 var(--mi);color:var(--mute);outline:0}
+.body{display:block;width:100%;min-height:340px;margin-top:12px;padding:0 2px;border:0;outline:0;resize:none;overflow:hidden;background:repeating-linear-gradient(transparent 0 35px,var(--rule) 35px 36px);background-attachment:local;font:17px/36px var(--mi);color:var(--ink)}
+.dr{margin-top:12px;padding:6px 14px 10px;border:1px solid var(--rule);border-radius:14px;background:var(--card)}
+.dr h4{margin:8px 0 4px;font:600 15px var(--mi)}
+.dri{padding:8px 0;border-top:1px solid var(--rule)}
+.dri p{margin:0 0 4px;font:15px/1.8 var(--mi);white-space:pre-wrap;overflow-wrap:anywhere}
+.dri .row{margin-top:0}
+.end{margin-top:12px;padding:14px;border:1px solid var(--shu);border-radius:14px;background:color-mix(in srgb,var(--shu) 7%,var(--bg))}
+.end p{margin:0;font:600 17px/1.75 var(--mi)}
+.rdt{margin:10px 0 4px;font:700 26px/1.3 var(--mi)}
+.rt{margin-top:16px;font:17px/2.05 var(--mi);white-space:pre-wrap;overflow-wrap:anywhere}
+.rt .hole{color:var(--shu);background:color-mix(in srgb,var(--shu) 10%,transparent);border-radius:4px}
+.rt .sep{display:block;margin:1.2em 0;text-align:center;color:var(--teal)}
+.rt.vt{writing-mode:vertical-rl;height:min(70vh,600px);overflow-x:auto;overflow-y:hidden;font-size:18px;padding:4px}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100% - 32px);padding:10px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:15px;line-height:1.5;opacity:0;pointer-events:none;transform:translate(-50%,8px);transition:opacity .2s,transform .2s}
+.toast.act{padding:6px 6px 6px 16px}
+.toast.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.toast button{flex:none;min-height:40px;padding:0 12px;border:0;border-radius:10px;background:color-mix(in srgb,var(--bg) 20%,transparent);color:var(--bg);font-weight:700}
+body.typing .toast{bottom:16px}
+.tip{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:var(--tint);font-size:14px;line-height:1.7}
+.chk{display:flex;align-items:flex-start;gap:10px;margin-top:12px;font-size:14px;line-height:1.6;cursor:pointer}
+.chk input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:var(--teal)}
+.bq{margin:8px 0 6px;font:600 22px/1.6 var(--mi);text-wrap:pretty}
+.bst{margin-left:auto;font-size:14px;color:rgba(255,255,255,.85);white-space:nowrap}
+.bch{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+details.help h3{margin:4px 0 4px;font:600 16px/1.6 var(--mi)}
+details.help ul{margin:0 0 14px;padding-left:1.2em;font:15px/1.9 var(--mi)}
+#tb-block{font-size:14px!important;line-height:1.7!important;border-top-color:var(--rule)!important}
+#tb-block input{min-height:44px;font-size:16px!important;border-color:var(--rule)!important;background:var(--card)!important}
+#tb-block button{min-height:44px;font-size:14px!important;font-weight:600;color:var(--teal)!important;border-color:var(--teal)!important}
+@media(prefers-reduced-motion:reduce){.ms .new{animation:none}.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <h1>かけら帖</h1>
+  <span class="sy" id="sy">ひらいています…</span>
+  <button class="storyb" id="storyb" type="button" data-act="tab" data-tab="story" aria-label="いまの物語（物語タブへ）">無題の物語</button>
+</div></header>
+
+<main class="wrap">
+<div id="note"></div>
+
+<section id="v-today" data-view="today">
+  <div id="core"></div>
+  <p class="core" id="back" hidden>おかえり。物語はちゃんと、ここで待ってたよ。</p>
+  <div class="card" id="capc">
+    <div class="hd"><span class="pill">30秒</span><h2>ひとことだけ</h2><span class="r" id="todayn"></span></div>
+    <div class="ctx" id="ctx" hidden><span id="ctxq"></span><button class="btn q" type="button" data-act="clearq">外す</button></div>
+    <textarea class="strip" id="cap" rows="4" aria-label="今日のかけら" placeholder="セリフひとつ、しぐさひとつ。単語だけでも、それもかけら。"></textarea>
+    <div class="chips" id="capty" role="group" aria-label="かけらの種類"></div>
+    <div class="row"><p class="lead" id="caphint"></p><button class="btn p sp" type="button" id="capsave" data-act="cap" disabled>かけらにする</button></div>
+  </div>
+  <div class="card">
+    <div class="hd"><span class="pill">3分</span><h2>問いにこたえる</h2></div>
+    <p class="qsrc" id="qsrc" hidden></p>
+    <p class="qq" id="qq"></p>
+    <div class="row">
+      <button class="btn p" type="button" data-act="ans">こたえる</button>
+      <button class="btn" type="button" data-act="nextq">ほかの問い</button>
+      <button class="btn q" type="button" data-act="askq" id="askq" hidden>物語に合わせた問いをもらう</button>
+    </div>
+    <p class="lead" id="askn" hidden style="margin-top:8px">「物語に合わせた問い」は、物語の設定と最近のかけらをClaudeに渡して、問いをひとつだけ作ってもらいます。文章は書かせません。</p>
+  </div>
+  <div class="card">
+    <div class="hd"><span class="pill">5分</span><h2>タイマーで書く</h2></div>
+    <div class="go" id="go"></div>
+  </div>
+  <div class="card">
+    <div class="hd"><h2>書いた日の原稿用紙</h2><span class="r" id="msn"></span></div>
+    <p class="lead">書いた日だけ、一列ずつ埋まります。書かなかった日は、どこにも残りません。</p>
+    <div class="ms" id="ms" role="img" aria-label="書いた日の原稿用紙"></div>
+    <div class="msl"><span id="msl1"></span><span id="msl2"></span></div>
+    <div class="stats" id="stats"></div>
+    <div class="row"><button class="btn q" type="button" data-act="reread" id="rrb">前に書いたかけらを読む</button><span class="sp" id="pg"></span></div>
+    <div class="rr" id="rr" hidden></div>
+  </div>
+  <details class="help" id="help">
+    <summary>かけら帖のやり方</summary>
+    <ol>
+      <li>頭から書かない。書きたい瞬間（セリフ、しぐさ、情景、気持ち）を「かけら」として拾う。</li>
+      <li>一日のノルマは、ひとかけら。一行でも、単語ひとつでもいい。</li>
+      <li>何も出てこない日は、問いにこたえる。答えはそのまま、あなたの解釈のメモになる。</li>
+      <li>かけらが溜まってきたら、シーンにつなぐ。シーンは書きたいところから。迷うところは【あとで】で穴をあけたまま進む。</li>
+      <li>最後にシーンを並べて、通して読む。足りない場面には、そのとき気づける。</li>
+    </ol>
+    <p>書いた日だけが原稿用紙の列を埋めていきます。続かなかった日を数える仕組みは、どこにもありません。</p>
+    <h3>はじめて小説を書くとき</h3>
+    <ul>
+      <li>セリフは「」でくくる。それ以外は、見えたこと・したことを、ふつうの文で。この二つがあれば小説になる。</li>
+      <li>ひとつの場面は、ひとりの目から書く。「このシーンは誰の目？」だけ先に決めておく。</li>
+      <li>書きたい場面が頭にあるなら、まず「質問に答えて骨組みを作る」を使う。できた【 】を、ひとつずつ文章に書きかえていけば一場面になる。</li>
+      <li>字下げ、「。」の位置、「……」の数といった作法は、書き出すときにアプリが整える。書いている間は気にしなくていい。</li>
+      <li>うまく書くより、最後まで書くほうが先。直すのは、全部そろってからで間に合う。</li>
+    </ul>
+  </details>
+</section>
+
+<section id="v-pieces" data-view="pieces" hidden>
+  <div class="vh"><h2>かけら</h2><span id="pcount"></span></div>
+  <p class="lead">並び順も種類も気にしない。溜まったら、シーンにつなぐ。</p>
+  <div class="tools"><input class="search" id="pq" type="search" placeholder="ことばで探す" aria-label="かけらを探す"><button class="btn p" type="button" data-act="newP">書く</button></div>
+  <div class="chips" id="pf" role="group" aria-label="絞り込み"></div>
+  <div class="list" id="plist"></div>
+</section>
+
+<section id="v-scenes" data-view="scenes" hidden>
+  <div class="vh"><h2>シーン</h2><span id="scount"></span></div>
+  <p class="lead">書きたい場面から書いていい。順番はあとで並べ替えられるし、【あとで】で穴をあけたままでいい。</p>
+  <div class="row"><button class="btn p" type="button" data-act="newS">＋ シーンを足す</button><button class="btn" type="button" data-act="build">質問に答えて骨組みを作る</button><button class="btn q" type="button" data-act="read">通して読む</button></div>
+  <div class="list" id="slist"></div>
+</section>
+
+<section id="v-story" data-view="story" hidden>
+  <div class="vh"><h2>物語</h2></div>
+  <div class="card">
+    <div class="f"><label for="s-ti">タイトル（仮でいい）</label><input class="inp mi" id="s-ti" data-f="ti" placeholder="無題の物語" autocomplete="off"></div>
+    <div class="f"><label for="s-wk">原作</label><input class="inp" id="s-wk" data-f="wk" placeholder="作品名" autocomplete="off"></div>
+    <div class="two">
+      <div class="f"><label for="s-a">中心の人物</label><input class="inp" id="s-a" data-f="a" placeholder="名前" autocomplete="off"></div>
+      <div class="f"><label for="s-b">相手（いれば）</label><input class="inp" id="s-b" data-f="b" placeholder="名前" autocomplete="off"></div>
+    </div>
+    <div class="f"><label for="s-co">この物語で書きたいこと（一言）</label><textarea class="inp mi" id="s-co" data-f="co" rows="2" placeholder="例：言えなかった一言を、やっと言う夜"></textarea></div>
+    <div class="f"><label for="s-fe">読み終えた人に残したい気持ち</label><textarea class="inp mi" id="s-fe" data-f="fe" rows="2" placeholder="例：さみしいのに、あたたかい"></textarea></div>
+    <div class="f"><label for="s-qs">この物語だけの問い（1行にひとつ）</label><textarea class="inp mi" id="s-qs" data-f="qs" rows="4" placeholder="ここに書いた問いが、今日タブで優先して出てきます"></textarea></div>
+    <p class="lead">名前を入れると、問いがその人に向けたものに変わります。「書きたいこと」は今日タブのいちばん上に出ます。</p>
+  </div>
+  <div class="card">
+    <div class="hd"><h2>書き出す</h2><span class="r" id="xn"></span></div>
+    <p class="lead">シーンを並び順につなげます。シーンの区切り：</p>
+    <div class="row"><div class="seg" id="sep" role="group" aria-label="シーンの区切り"><button type="button" data-act="sep" data-v="blank">空行</button><button type="button" data-act="sep" data-v="dia">◇</button><button type="button" data-act="sep" data-v="np">pixivの改ページ</button></div></div>
+    <label class="chk"><input type="checkbox" id="fx" checked><span>小説の作法に整えて出す（段落の頭の一字下げ、「。」」→「」」、「…」→「……」、！？のあとの空白）</span></label>
+    <div class="row"><button class="btn" type="button" data-act="read">通して読む</button><button class="btn p" type="button" data-act="copy">本文をコピー</button><button class="btn" type="button" data-act="savetxt" id="savetxt" hidden>テキストで保存</button></div>
+  </div>
+  <div class="card">
+    <div class="hd"><h2>物語をきりかえる</h2></div>
+    <div class="stl" id="stl"></div>
+    <div class="row"><button class="btn" type="button" data-act="newT">＋ 新しい物語</button><button class="btn w sp" type="button" data-act="delT">この物語を削除</button></div>
+  </div>
+  <div class="card">
+    <div class="hd"><h2>バックアップ</h2></div>
+    <p class="lead">ぜんぶの物語・かけら・記録を、ひとつのデータにまとめます。</p>
+    <div class="row"><button class="btn" type="button" data-act="bksave" id="bksave" hidden>ファイルに保存</button><button class="btn" type="button" data-act="bkcopy">コピー</button><button class="btn" type="button" data-act="paste">貼り付けて読み込む</button><label class="btn q" for="bkin">ファイルから読み込む</label><input class="vis" type="file" id="bkin" accept="application/json,.json"></div>
+    <div id="tb-mount"></div>
+  </div>
+</section>
+</main>
+
+<nav class="tabs" aria-label="画面"><div class="in">
+  <button type="button" data-act="tab" data-tab="today" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/></svg>今日</button>
+  <button type="button" data-act="tab" data-tab="pieces"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.2" transform="rotate(12 17 7)"/><rect x="7.5" y="13" width="8" height="8" rx="1.2" transform="rotate(-8 11.5 17)"/></svg>かけら</button>
+  <button type="button" data-act="tab" data-tab="scenes"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="4.5" rx="1"/><rect x="4" y="9.75" width="16" height="4.5" rx="1"/><rect x="4" y="16" width="16" height="4.5" rx="1"/></svg>シーン</button>
+  <button type="button" data-act="tab" data-tab="story"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h9.5a4.5 4.5 0 0 1 4.5 4.5v11H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>物語</button>
+</div></nav>
+
+<div class="ov" id="ed" hidden role="dialog" aria-modal="true" aria-labelledby="edk">
+  <div class="ob"><div class="in">
+    <button class="btn q" type="button" data-act="edclose">← もどる</button>
+    <span class="k" id="edk">シーン</span>
+    <span class="n" id="edn">0字</span>
+    <button class="btn" type="button" data-act="tmr" id="tmb">5分</button>
+  </div></div>
+  <div class="tm" id="tm" hidden><div class="in"><b id="tmt">5:00</b><span class="bar"><i id="tmi"></i></span><button class="btn q" type="button" data-act="tmstop">止める</button></div></div>
+  <div class="oc" id="edoc"><div class="in">
+    <div id="edS">
+      <input class="ti" id="eti" placeholder="シーンの名前（仮でいい）" aria-label="シーンの名前" autocomplete="off">
+      <input class="su" id="esu" placeholder="このシーンで起きること・変わること" aria-label="このシーンの要約" autocomplete="off">
+      <div class="row"><div class="seg" id="ess" role="group" aria-label="シーンの状態"><button type="button" data-act="ess" data-v="seed">たね</button><button type="button" data-act="ess" data-v="draft">書きかけ</button><button type="button" data-act="ess" data-v="done">書けた</button></div></div>
+      <div class="row"><button class="btn" type="button" data-act="hole">【あとで】を入れる</button><button class="btn" type="button" data-act="drawer" id="drb">かけら</button><span class="lead" id="eholes"></span></div>
+      <p class="tip" id="etip" hidden>【 】の中を、ひとつずつ、ふつうの文章に書きかえていく。一文でいい。全部うまらなくても大丈夫。</p>
+    </div>
+    <div id="edP">
+      <p class="lead" id="eq" hidden></p>
+      <div class="chips" id="ety" role="group" aria-label="かけらの種類"></div>
+      <div class="row"><button class="btn" type="button" data-act="estar" id="estar" aria-pressed="false">☆ 書きたい</button><select class="inp" id="esc" aria-label="つなぐシーン" style="flex:1 1 12em;width:auto"></select></div>
+    </div>
+    <div class="dr" id="dr" hidden></div>
+    <div class="end" id="end" hidden><p id="endt"></p><div class="row"><button class="btn p" type="button" data-act="more5">もう5分</button><button class="btn" type="button" data-act="keep">このまま続ける</button><button class="btn q" type="button" data-act="edclose">ここまでにする</button></div></div>
+    <textarea class="body" id="ebo" aria-label="本文"></textarea>
+    <div class="row"><button class="btn w" type="button" data-act="edDel">削除</button></div>
+  </div></div>
+</div>
+
+<div class="ov" id="rd" hidden role="dialog" aria-modal="true" aria-label="通し読み">
+  <div class="ob"><div class="in">
+    <button class="btn q" type="button" data-act="rdclose">← もどる</button>
+    <span class="k">通し読み</span>
+    <div class="seg sp" id="rdm" role="group" aria-label="組み方"><button type="button" data-act="rm" data-v="h">横書き</button><button type="button" data-act="rm" data-v="v">縦書き</button></div>
+  </div></div>
+  <div class="oc"><div class="in">
+    <h2 class="rdt" id="rdt"></h2>
+    <p class="lead" id="rdn"></p>
+    <div class="rt" id="rtx"></div>
+  </div></div>
+</div>
+
+<div class="ov" id="bd" hidden role="dialog" aria-modal="true" aria-labelledby="bdk">
+  <div class="ob"><div class="in">
+    <button class="btn q" type="button" data-act="bdclose">← やめる</button>
+    <span class="k" id="bdk">シーンの骨組み</span>
+    <span class="bst" id="bdn">1/6</span>
+  </div></div>
+  <div class="oc"><div class="in">
+    <p class="bq" id="bdq"></p>
+    <p class="lead" id="bdh"></p>
+    <div class="bch" id="bdc" hidden></div>
+    <textarea class="inp mi" id="bdi" rows="4" style="margin-top:12px" aria-labelledby="bdq"></textarea>
+    <div class="row"><button class="btn q" type="button" data-act="bdback" id="bdb">もどる</button><button class="btn q" type="button" data-act="bdskip" id="bds">とばす</button><button class="btn p sp" type="button" data-act="bdnext" id="bdx">次へ</button></div>
+  </div></div>
+</div>
+
+<div class="ov" id="ps" hidden role="dialog" aria-modal="true" aria-labelledby="psk">
+  <div class="ob"><div class="in">
+    <button class="btn q" type="button" data-act="psclose">← もどる</button>
+    <span class="k" id="psk">貼り付けて読み込む</span>
+  </div></div>
+  <div class="oc"><div class="in">
+    <p class="lead">もうひとつのかけら帖で「バックアップ → コピー」したものを、ここに貼り付けてください。今ある物語は消えません。足りないものと、あとから書き足されたものが加わります。</p>
+    <textarea class="inp" id="psi" rows="8" style="margin-top:12px;font-size:14px" aria-labelledby="psk" placeholder="ここに貼り付ける"></textarea>
+    <div class="row"><button class="btn p sp" type="button" data-act="psgo">読み込む</button></div>
+  </div></div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastt"></span><button type="button" id="toastb" hidden></button></div>
+
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
+const cnt = s => [...String(s || '').replace(/\s/g, '')].length;
+const nf = n => Number(n || 0).toLocaleString('ja-JP');
+const nid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const p2 = n => String(n).padStart(2, '0');
+const dk = (d = new Date()) => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+const dOf = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const gapDays = (a, b) => Math.round((dOf(a) - dOf(b)) / 864e5);
+const md = k => { const d = dOf(k); return (d.getMonth() + 1) + '/' + d.getDate(); };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const clone = o => JSON.parse(JSON.stringify(o));
+const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+let lsOk = true;
+try { localStorage.setItem('kakera.t', '1'); localStorage.removeItem('kakera.t'); } catch (e) { lsOk = false; }
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); return true; } catch (e) { return false; } };
+const smooth = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+
+const TYPES = [['line', 'セリフ'], ['scene', '情景'], ['gest', 'しぐさ'], ['feel', '気持ち'], ['read', '解釈'], ['seed', 'シーン案'], ['memo', 'メモ']];
+const TY = Object.fromEntries(TYPES);
+const SS = {seed: 'たね', draft: '書きかけ', done: '書けた'};
+const SEP = {blank: '\n\n\n', dia: '\n\n◇\n\n', np: '\n[newpage]\n'};
+const QS = [
+  ['read', '{A}が、誰にも見せない顔をするのはどんなとき？'],
+  ['read', '{A}が本当は欲しいのに、口にしないものは？'],
+  ['read', '{A}がひとりになったとき、最初にすることは？'],
+  ['gest', '{A}の、本人も気づいていない癖をひとつ。'],
+  ['read', '{A}がいちばん言われたくない言葉は？ それはなぜ？'],
+  ['read', '{A}が怒るとき、声は大きくなる？ 静かになる？'],
+  ['read', '{A}にとって「帰る場所」はどこ？ 人でも、場所でも。'],
+  ['read', '原作でいちばん好きな{A}の場面。そのとき胸の中にあったかもしれないこと。'],
+  ['read', '{A}が嘘をつくとしたら、誰のため？'],
+  ['gest', '{A}の手は、何を持ち慣れている？'],
+  ['read', '{A}が眠れない夜に考えていることは？'],
+  ['read', '{A}が「これだけは譲れない」と思っているものは？'],
+  ['scene', '原作では描かれなかった、{A}の一日のどこか。'],
+  ['gest', '{A}が笑うとき、最初に動くのは口？ 目？'],
+  ['read', '原作のあのセリフ。言われた側は、そのとき何を飲みこんだ？'],
+  ['seed', '原作の「その後」か「その前」。書くならどっち？ いつ？'],
+  ['read', '原作で{A}が選ばなかったほうの道。選んでいたら？'],
+  ['line', '{A}が{B}の名前を呼ぶとき、どんな声？', 1],
+  ['read', '{B}だけが知っている{A}の一面は？', 1],
+  ['scene', '{A}と{B}が黙って並んでいる。そこはどこ？', 1],
+  ['line', '{A}が{B}に、まだ言えていないひとこと。', 1],
+  ['read', '{B}が「{A}は変わった」と感じた瞬間は？', 1],
+  ['seed', 'ふたりの距離がほんの少し縮まるきっかけは、どんな小さなこと？', 1],
+  ['scene', '{A}と{B}が同じものを見て、違うことを思っている場面。', 1],
+  ['gest', '{A}が{B}のために、黙ってしていることは？', 1],
+  ['scene', 'その場面の季節と天気は？'],
+  ['scene', 'そのとき、どんな音が聞こえている？'],
+  ['scene', '部屋の明かりは何色？ どこから差している？'],
+  ['scene', '{A}の視界の端に映っているものは？'],
+  ['scene', '手ざわり、匂い、温度。どれかひとつだけ。'],
+  ['gest', 'その場所に、{A}が置きっぱなしにしているものは？'],
+  ['seed', '書きたい場面を、一行のあらすじにすると？'],
+  ['seed', 'この話の最後の一行を、仮でいいから。'],
+  ['seed', '最初の一文じゃなくて、真ん中あたりの一文を書くなら？'],
+  ['seed', 'いちばん書きたい瞬間の、ちょうど直前に何があった？'],
+  ['feel', 'その場面のあと、{A}はひとりで何を思う？'],
+  ['seed', 'この話はどこで始まって、どこで終わる？ 場所だけでいい。'],
+  ['line', '{A}が言いそうで、言わないセリフ。'],
+  ['line', '{A}がふと漏らすひとりごと。'],
+  ['line', 'いちばん大事なセリフだけ、先に書いてしまう。'],
+  ['line', '{A}が冗談めかして言う、本音。'],
+  ['feel', 'この話を書きたいと思った最初の気持ちを、そのまま。'],
+  ['feel', '読み終えた人に、どんな気持ちを残したい？'],
+  ['feel', 'この話の中で、{A}がひとつだけ変わるとしたら？'],
+  ['feel', '書いていて自分がいちばん嬉しくなるのは、どんな瞬間？'],
+  ['seed', '頭の中にある書きたいシーンのうち、いちばん短くすみそうなのはどれ？'],
+  ['seed', 'その場面の最初の一文は、セリフ？ それとも景色？'],
+  ['gest', 'その場面で、{A}の手は何をしている？'],
+  ['seed', '書きたいシーンを、見えている順に箇条書きにすると？'],
+  ['scene', 'その場面のいちばん最後に聞こえる音は？'],
+  ['seed', 'もう頭の中にある場面を、ひとつだけ名前をつけてしまっておく。']
+];
+const BSTEPS = [
+  {k: 'one', q: 'どんな場面？ 一行で', h: 'あらすじの一行でいい。頭の中にある場面を、そのまま。', ph: '例：雨の日、店先で傘を貸す'},
+  {k: 'where', q: 'いつ、どこ？', h: '時間、場所、天気。わかるぶんだけでいい。', ph: '例：夕方、店の前、小雨'},
+  {k: 'pov', q: '誰の目から見る？', h: 'ひとつの場面は、ひとりの目で見ると書きやすい。その人が見たこと、聞いたこと、思ったことだけを書く。', choice: true},
+  {k: 'first', q: '最初に聞こえる声、または最初に見えるもの', h: 'セリフでも、景色でもいい。ここが書き出しの一文になる。', ph: '例：「……傘、ないの？」'},
+  {k: 'mid', q: 'そのあと起きること', h: '改行して、3つまで。箇条書きでいい。ここが【 】になって、あとで文章にしていく場所になる。', ph: '例：\n傘を差し出す\nいらない、と言われる\n結局、店で雨宿りする'},
+  {k: 'last', q: '最後のセリフ、またはしぐさ', h: 'ここで場面が終わる、という一行。', ph: '例：「……ありがとう」とだけ言った'}
+];
+const SAMPLES = [['line', '「……べつに、待ってたわけじゃない」'], ['gest', '返事のかわりに、湯呑みをもうひとつ出す。'], ['read', 'あの人は怒ると静かになる。声が低く、短くなる。']];
+const BLOCKED = new Set(['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed']);
+const NEED = new Set(['cap', 'goLast', 'goStar', 'goFree', 'goNew', 'newP', 'newS', 'starP', 'openP', 'openS', 'up', 'down', 'pickT', 'newT', 'delT', 'sep', 'copy', 'savetxt', 'bksave', 'bkcopy', 'reread', 'openRR', 'read', 'build', 'paste', 'psgo']);
+
+let docs = {}, mode = 'loading', col = null, sampleFn = null, dl = null, errCode = '';
+let cur = '', tab = 'today', capTy = '', capQ = '', qOff = 0, aiQ = null, asking = false, pf = 'all';
+let rmode = lsGet('kakera.rm') === 'v' ? 'v' : 'h';
+let sheetPage = null, lastInk = null, ed = null, tm = null, rrId = '', helpSet = false;
+const ready = () => mode === 'db' || mode === 'local';
+
+const all = k => Object.values(docs).filter(b => b && b.k === k);
+const stories = () => all('t').sort((a, b) => (b.u || 0) - (a.u || 0));
+const story = () => docs[cur] || {};
+const pieces = () => all('p').filter(b => b.sid === cur).sort((a, b) => (b.c || 0) - (a.c || 0));
+const scenes = () => all('s').filter(b => b.sid === cur).sort((a, b) => (a.o || 0) - (b.o || 0) || (a.c || 0) - (b.c || 0));
+const linked = p => !!(p.sc && docs[p.sc] && docs[p.sc].k === 's');
+const dayMap = () => { const m = {}; for (const b of all('c')) { const ym = b.id.slice(2); for (const [d, v] of Object.entries(b.d || {})) m[ym + '-' + d] = v; } return m; };
+const holesIn = t => (String(t || '').match(/【[^】]*】/g) || []).length;
+const firstLine = t => (String(t || '').split('\n').find(x => x.trim()) || '').trim().replace(/^[「『]+|[」』]+$/g, '').slice(0, 18);
+const newStoryBody = () => ({k: 't', ti: '', wk: '', a: '', b: '', co: '', fe: '', qs: '', sp: 'blank', fx: true, c: Date.now()});
+const guessTy = q => /セリフ|ひとこと|一言|声|言う|言っ|言え|呼ぶ|ありがとう/.test(q) ? 'line' : /どこ|天気|音|匂い|明かり|景色|季節|午後|夜|朝|雨/.test(q) ? 'scene' : /しぐさ|手|どうする|何をして/.test(q) ? 'gest' : /気持ち|思う|感じ/.test(q) ? 'feel' : 'read';
+function tidy(t) {
+  return String(t || '').split('\n').map(line => {
+    let s = line.replace(/\s+$/, '').replace(/!/g, '！').replace(/\?/g, '？');
+    s = s.replace(/・・・|\.\.\./g, '……').replace(/(^|[^…])…(?!…)/g, '$1……').replace(/。([」』])/g, '$1');
+    s = s.replace(/([！？])(?=[^」』）！？\s　])/g, '$1　');
+    if (s && !/^[「『（〈《【\[◇―\s　]/.test(s)) s = '　' + s;
+    return s;
+  }).join('\n');
+}
+
+function clean(id, b) {
+  if (!b || typeof b !== 'object') return null;
+  const S = v => typeof v === 'string' ? v : '', N = v => Number.isFinite(v) ? v : 0, u = N(b.u);
+  if (/^t_[A-Za-z0-9]+$/.test(id) && b.k === 't') return {k: 't', ti: S(b.ti), wk: S(b.wk), a: S(b.a), b: S(b.b), co: S(b.co), fe: S(b.fe), qs: S(b.qs), sp: SEP[b.sp] ? b.sp : 'blank', fx: b.fx !== false, c: N(b.c), u};
+  if (/^p_[A-Za-z0-9]+$/.test(id) && b.k === 'p') return {k: 'p', sid: S(b.sid), ty: TY[b.ty] ? b.ty : 'memo', tx: S(b.tx), st: !!b.st, sc: S(b.sc), q: S(b.q), c: N(b.c), u};
+  if (/^s_[A-Za-z0-9]+$/.test(id) && b.k === 's') return {k: 's', sid: S(b.sid), ti: S(b.ti), su: S(b.su), bo: S(b.bo), ss: SS[b.ss] ? b.ss : 'seed', o: N(b.o), c: N(b.c), w: N(b.w), u};
+  if (/^c_\d{4}-\d{2}$/.test(id) && b.k === 'c') { const d = {}; for (const [k, v] of Object.entries(b.d || {})) if (/^\d{2}$/.test(k) && Array.isArray(v)) d[k] = [N(v[0]), N(v[1])]; return {k: 'c', d, u}; }
+  if (id === 'meta' && b.k === 'm') return {k: 'm', cur: S(b.cur), u};
+  return null;
+}
+
+/* ---------- saving ---------- */
+const pend = new Map(), busy = new Set();
+let stashM = null, lsT = 0;
+function stash(id, body) {
+  if (!stashM) { try { stashM = JSON.parse(lsGet('kakera.unsaved') || '{}') || {}; } catch (e) { stashM = {}; } }
+  if (body) stashM[id] = body; else if (stashM[id]) delete stashM[id]; else return;
+  lsSet('kakera.unsaved', Object.keys(stashM).length ? JSON.stringify(stashM) : null);
+}
+function setSync() {
+  $('#sy').textContent = mode === 'loading' ? 'ひらいています…' : mode === 'error' ? '保存先につながりません' : mode === 'local' ? (lsOk ? 'この端末に保存' : '保存できません') : errCode ? '保存できていません' : (pend.size || busy.size) ? '保存中…' : '保存済み';
+}
+function put(id, body) { body.id = id; body.u = Date.now(); docs[id] = body; queue(id, {op: 'set', body}); }
+function drop(id) { delete docs[id]; queue(id, {op: 'del'}); }
+let lastLocal = null;
+function saveLocalNow() {
+  clearTimeout(lsT); lsT = 0;
+  if (lsOk && lsGet('kakera.v1') !== lastLocal) { toast('ほかの画面でかけら帖が更新されたので、読み直すね。'); setTimeout(() => location.reload(), 700); return; }
+  const s = JSON.stringify(docs);
+  if (lsSet('kakera.v1', s)) lastLocal = s;
+  else note('この端末の保存容量がいっぱいで、保存できませんでした。「物語」タブのバックアップでコピーを取ってね。', true);
+}
+function queue(id, job) {
+  if (mode === 'local') { clearTimeout(lsT); lsT = setTimeout(saveLocalNow, 250); return; }
+  if (mode !== 'db') return;
+  if (job.op === 'set') stash(id, job.body);
+  pend.set(id, job); setSync(); flush(id);
+}
+async function flush(id) {
+  if (mode !== 'db' || busy.has(id)) return;
+  const job = pend.get(id); if (!job) return;
+  pend.delete(id); busy.add(id); setSync();
+  let again = 0;
+  try {
+    const ref = col.doc(id);
+    if (job.op === 'del') await ref.delete(); else await ref.set(clone(job.body));
+    if (!pend.has(id)) stash(id, null);
+    if (errCode) { errCode = ''; note(''); }
+  } catch (e) {
+    const c = (e && e.code) || 'unavailable';
+    job.n = (job.n || 0) + 1;
+    if ((c === 'unavailable' || c === 'resource_exhausted') && job.n < 4) again = 700 * job.n + Math.random() * 800;
+    else { errCode = c; showErr(c, job); }
+  } finally {
+    busy.delete(id);
+    if (again) setTimeout(() => { if (!pend.has(id)) pend.set(id, job); flush(id); }, again);
+    else if (pend.has(id)) flush(id);
+    setSync();
+  }
+}
+function showErr(c, job) {
+  const big = job && job.body && JSON.stringify(job.body).length > 200000;
+  const msg = c === 'quota_exceeded' ? '保存できる量の上限に来ています。使っていない物語をバックアップしてから削除すると、また保存できます。'
+    : c === 'invalid_argument' ? (big ? 'このシーンが長くなりすぎて保存できませんでした。シーンを2つに分けてみてね。' : 'この画面からは保存できないみたいです。')
+    : c === 'revoked' ? '保存できなくなりました。開き直してみてね。'
+    : '保存できていない変更があります。電波のいいところで、もう一度ひらいてみてね。';
+  note(msg + '（書いた内容は、この端末にも控えてあります）', true);
+}
+function note(msg, err, retry) {
+  $('#note').innerHTML = msg ? `<p class="note${err ? ' err' : ''}">${esc(msg)}${retry ? ' <button class="btn q" type="button" data-act="retry">もう一度</button>' : ''}</p>` : '';
+}
+function logDay(chars) {
+  const k = dk(), id = 'c_' + k.slice(0, 7), dd = k.slice(8);
+  const b = docs[id] ? clone(docs[id]) : {k: 'c', d: {}};
+  b.d = b.d || {}; const v = b.d[dd] || [0, 0];
+  b.d[dd] = [v[0] + Math.max(0, chars | 0), v[1] + 1];
+  put(id, b);
+}
+
+/* ---------- loading ---------- */
+async function boot() {
+  const cl = window.claude;
+  if (!cl || typeof cl.use !== 'function') return startLocal();
+  cl.use('sample').then(s => { sampleFn = s || null; $('#askq').hidden = $('#askn').hidden = !sampleFn; }).catch(() => {});
+  cl.use('downloads').then(x => { dl = x || null; $('#savetxt').hidden = $('#bksave').hidden = !dl; }).catch(() => {});
+  let d = null, id = null;
+  try { const [db, user] = await Promise.all([cl.use('db'), cl.use('user')]); d = db; id = user ? await user.id() : null; } catch (e) {}
+  if (!d || !id) return startLocal();
+  try { col = d.collection('data/users/' + id); } catch (e) { return startLocal(); }
+  loadDb(0);
+}
+async function loadDb(tries) {
+  mode = 'loading'; setSync();
+  let done = false;
+  const t = setTimeout(() => { if (!done) note('保存先につながるのを待っています…（電波が弱いと時間がかかります）'); }, 10000);
+  try {
+    const snap = await col.get();
+    done = true; clearTimeout(t);
+    docs = {};
+    for (const d of snap.docs) { if (!d.exists) continue; const c = clean(d.id, d.data()); if (c) { c.id = d.id; docs[d.id] = c; } }
+    mode = 'db'; note('');
+    if (snap.metadata && snap.metadata.fromCache) note('保存先の一部しか読み込めていないかもしれません。電波のいいところで開き直すと確実です。');
+    afterLoad();
+  } catch (e) {
+    done = true; clearTimeout(t);
+    const c = e && e.code;
+    if ((c === 'unavailable' || c === 'resource_exhausted') && tries < 1) { await sleep(800 + Math.random() * 800); return loadDb(tries + 1); }
+    if (BLOCKED.has(c)) return startLocal();
+    mode = 'error'; setSync();
+    note('保存先につながりませんでした。今日のかけら欄に書いた文字は、この端末に控えてあります。', true, true);
+  }
+}
+function startLocal() {
+  mode = 'local'; docs = {}; lastLocal = lsGet('kakera.v1');
+  try { const raw = JSON.parse(lastLocal || '{}') || {}; for (const [id, b] of Object.entries(raw)) { const c = clean(id, b); if (c) { c.id = id; docs[id] = c; } } } catch (e) {}
+  afterLoad();
+  if (!lsOk) note('この画面では保存ができません。閉じると消えてしまうので、書いたものは「物語」タブからコピーして手元に残してね。', true);
+  else if (lsGet('kakera.hint') !== 'off' && !(window.KAKERA_PWA && lsGet('trowa_backup_token'))) {
+    const msg = window.KAKERA_PWA ? 'かけらはこのスマホの中に保存されます。「物語」タブの自動バックアップに鍵を入れておくと、書くたびにGitHubにも控えが残ります。' : 'この画面ではアカウントに保存できないので、このブラウザの中にだけ保存しています。ときどき「物語」タブのバックアップをしておくと安心です。';
+    $('#note').innerHTML = `<p class="note">${esc(msg)} <button class="btn q" type="button" data-act="hintoff">閉じる</button></p>`;
+  }
+  try { if (window.KAKERA_PWA && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+}
+function recover() {
+  if (mode !== 'db') return;
+  let st; try { st = JSON.parse(lsGet('kakera.unsaved') || '{}') || {}; } catch (e) { st = {}; }
+  lsSet('kakera.unsaved', null); stashM = null;
+  let n = 0;
+  for (const [id, b] of Object.entries(st)) {
+    const c = clean(id, b); if (!c) continue;
+    const r = docs[id];
+    if (!r || (c.u || 0) > (r.u || 0)) { put(id, c); n++; }
+  }
+  if (n) toast(`前回保存しきれなかった${n}件を、保存し直したよ。`);
+}
+function afterLoad() {
+  recover();
+  let ts = stories();
+  if (!ts.length) { put('t_' + nid(), newStoryBody()); ts = stories(); }
+  const m = docs.meta;
+  cur = m && docs[m.cur] && docs[m.cur].k === 't' ? m.cur : ts[0].id;
+  if (!m || m.cur !== cur) put('meta', {k: 'm', cur});
+  $('#capsave').disabled = false;
+  if (!helpSet) { helpSet = true; $('#help').open = !all('p').length && !all('s').length; }
+  setSync(); fillStory(); renderAll();
+}
+
+/* ---------- today ---------- */
+function curQ() {
+  if (aiQ) return aiQ;
+  const s = story(), A = String(s.a || '').trim() || 'あの人', B = String(s.b || '').trim() || '相手';
+  const fill = t => t.replaceAll('{A}', A).replaceAll('{B}', B);
+  const own = String(s.qs || '').split('\n').map(x => x.trim()).filter(Boolean).map(t => ({ty: guessTy(t), text: fill(t)}));
+  const list = own.concat(QS.filter(q => !q[2] || String(s.b || '').trim()).map(q => ({ty: q[0], text: fill(q[1])})));
+  return list[(hash(dk() + cur) % (own.length || list.length) + qOff) % list.length];
+}
+function renderQ() {
+  $('#qq').textContent = curQ().text;
+  const src = $('#qsrc');
+  src.hidden = !(asking || aiQ);
+  src.textContent = asking ? 'Claudeが考えています…' : 'Claudeからの問い';
+}
+function renderCap() {
+  $('#capty').innerHTML = TYPES.map(([k, l]) => `<button type="button" class="chip" data-act="capty" data-k="${k}" aria-pressed="${capTy === k}">${l}</button>`).join('');
+  $('#ctx').hidden = !capQ; $('#ctxq').textContent = capQ ? '問い：' + capQ : '';
+}
+function renderGo() {
+  const last = scenes().sort((a, b) => (b.w || b.c || 0) - (a.w || a.c || 0))[0];
+  const star = pieces().find(p => p.st && !linked(p));
+  const bld = `<button class="btn" type="button" data-act="build"><b>質問に答えて、シーンの骨組みを作る</b><span>6つの質問だけ。頭の中にある場面を、はじめて文章にするときに</span></button>`;
+  let h = scenes().some(x => cnt(x.bo) >= 200) ? '' : bld;
+  if (last) { const n = cnt(last.bo); h += `<button class="btn" type="button" data-act="goLast" data-id="${esc(last.id)}"><b>「${esc(last.ti || '無題のシーン')}」の続き</b><span>${n ? nf(n) + '字まで書いてある' : 'まだ本文はない。最初の一行から'}</span></button>`; }
+  if (!h.startsWith(bld)) h += bld;
+  if (star) h += `<button class="btn" type="button" data-act="goStar" data-id="${esc(star.id)}"><b>★のかけらから書く</b><span>${esc(star.tx.slice(0, 28))}${star.tx.length > 28 ? '…' : ''}</span></button>`;
+  h += `<button class="btn" type="button" data-act="goFree"><b>思いつくまま書く</b><span>止まらずに5分。書いたものは、かけらとして残ります</span></button>`;
+  h += `<button class="btn" type="button" data-act="goNew"><b>新しいシーンを書く</b><span>名前も順番も、あとで決めればいい</span></button>`;
+  $('#go').innerHTML = h;
+}
+function sheetData() {
+  const m = dayMap(), today = dk();
+  const days = Object.keys(m).filter(k => m[k][0] > 0 || m[k][1] > 0).sort();
+  const wrote = days.includes(today);
+  return {m, days, today, wrote, pages: Math.max(1, Math.ceil((days.length + (wrote ? 0 : 1)) / 20))};
+}
+function drawSheet() {
+  const box = $('#ms'), W = Math.floor(box.clientWidth); if (!W) return;
+  const {m, days, today, wrote, pages} = sheetData();
+  const last = pages - 1, pg = sheetPage == null ? last : Math.max(0, Math.min(sheetPage, last));
+  const cols = days.slice(pg * 20, pg * 20 + 20);
+  const tIdx = pg === last ? (wrote ? cols.indexOf(today) : cols.length) : -1;
+  const pad = 2, pil = Math.max(14, Math.round(W * 0.045)), half = (W - 2 * pad - pil) / 2;
+  const cs = half / 12.64, gp = cs * 0.264, H0 = 2 * gp + 20 * cs, y0 = pad + gp, H = Math.ceil(pad + H0 + 24);
+  const colX = i => (i < 10 ? W - pad : pad + half) - gp - (i % 10) * (cs + gp) - cs;
+  const f = n => n.toFixed(1);
+  let g = `<rect class="fr" x="${pad}" y="${pad}" width="${f(W - 2 * pad)}" height="${f(H0)}"/>`;
+  g += `<path class="fr" d="M${f(pad + half)} ${pad}v${f(H0)}M${f(pad + half + pil)} ${pad}v${f(H0)}"/>`;
+  const cx = pad + half + pil / 2, fy = pad + H0 * 0.09, fw = pil * 0.32;
+  g += `<path class="gyo" d="M${f(cx - fw)} ${f(fy)}H${f(cx + fw)}V${f(fy + fw * 1.6)}L${f(cx)} ${f(fy + fw * 0.85)}L${f(cx - fw)} ${f(fy + fw * 1.6)}Z"/>`;
+  let d = '';
+  for (let i = 0; i < 20; i++) {
+    const x = colX(i);
+    d += `M${f(x)} ${f(y0)}h${f(cs)}v${f(20 * cs)}h${f(-cs)}Z`;
+    for (let r = 1; r < 20; r++) d += `M${f(x)} ${f(y0 + r * cs)}h${f(cs)}`;
+  }
+  g += `<path class="gl" d="${d}"/>`;
+  if (tIdx >= 0 && tIdx < 20) {
+    const x = colX(tIdx);
+    if (!wrote) g += `<rect class="pen" x="${f(x - 1)}" y="${f(y0 - 1)}" width="${f(cs + 2)}" height="${f(20 * cs + 2)}" rx="2"/>`;
+    g += `<text x="${f(Math.min(W - 15, Math.max(15, x + cs / 2)))}" y="${f(pad + H0 + 18)}" text-anchor="middle">今日</text>`;
+  }
+  const prev = lastInk && lastInk.k === today ? lastInk.n : (lastInk ? 0 : null);
+  let inkToday = 0;
+  cols.forEach((k, i) => {
+    const v = m[k], n = v ? Math.min(20, Math.max(v[1] > 0 ? 1 : 0, Math.ceil(Math.sqrt(v[0] || 0)))) : 0;
+    const isT = k === today, x = colX(i), ins = cs * 0.16;
+    if (isT) inkToday = n;
+    for (let r = 0; r < n; r++) {
+      const fresh = isT && prev != null && r >= prev;
+      g += `<rect class="ink${isT ? ' td' : ''}${fresh ? ' new' : ''}" x="${f(x + ins)}" y="${f(y0 + r * cs + ins)}" width="${f(cs - 2 * ins)}" height="${f(cs - 2 * ins)}" rx="1.5"${fresh ? ` style="animation-delay:${(r - prev) * 45}ms"` : ''}/>`;
+    }
+  });
+  if (pg === last) lastInk = {k: today, n: inkToday};
+  box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${g}</svg>`;
+  box.setAttribute('aria-label', `書いた日は${days.length}日。${pg + 1}枚目の原稿用紙に${cols.length}列`);
+  $('#msl1').textContent = cols.length >= 20 ? `${pg + 1}枚目、うまった` : cols.length ? `あと${20 - cols.length}日書くと、${pg + 1}枚目がうまる` : '右の列から、一日ずつ';
+  $('#msl2').textContent = cols.length ? md(cols[0]) + 'から' : '';
+  $('#msn').textContent = `${pg + 1}枚目`;
+  $('#pg').innerHTML = pages > 1 ? `<button class="btn q" type="button" data-act="pgPrev"${pg === 0 ? ' disabled' : ''}>前の紙</button><button class="btn q" type="button" data-act="pgNext"${pg === last ? ' disabled' : ''}>次の紙</button>` : '';
+}
+let msW = 0;
+const msRO = new ResizeObserver(() => { const w = Math.floor($('#ms').clientWidth); if (w && w !== msW) { msW = w; drawSheet(); } });
+msRO.observe($('#ms'));
+function renderToday() {
+  const s = story(), {m, days, today, wrote} = sheetData();
+  $('#core').innerHTML = s.co ? `<p class="core"><small>この物語で書きたいこと</small>「${esc(s.co)}」</p>` : `<div class="row"><button class="btn q wr" type="button" data-act="gocore">＋ この物語で書きたいことを一言で</button></div>`;
+  const lastDay = days.filter(k => k < today).pop();
+  $('#back').hidden = wrote || !lastDay || gapDays(today, lastDay) < 3;
+  const tv = m[today];
+  $('#todayn').textContent = tv && tv[0] ? `今日 ${nf(tv[0])}字` : '';
+  $('#caphint').textContent = wrote ? '今日のぶんは、もう書けてる。足してもいいし、ここまででもいい。' : '種類は選ばなくてもいい。あとから変えられる。';
+  const ps = pieces(), ch = scenes().reduce((a, x) => a + cnt(x.bo), 0);
+  $('#stats').innerHTML = `<div><b>${nf(days.length)}<small>日</small></b><span>書いた日</span></div><div><b>${nf(ps.length)}<small>個</small></b><span>この物語のかけら</span></div><div><b>${(ch / 400).toFixed(1)}<small>枚</small></b><span>本文（原稿用紙換算）</span></div>`;
+  renderQ(); renderGo(); drawSheet();
+}
+function saveCap() {
+  const box = $('#cap'), t = box.value.trim();
+  if (!t) { box.focus(); toast('ひとことだけでいいよ。'); return; }
+  const first = !sheetData().wrote;
+  put('p_' + nid(), {k: 'p', sid: cur, ty: capTy || 'memo', tx: t, st: false, sc: '', q: capQ || '', c: Date.now()});
+  logDay(cnt(t));
+  box.value = ''; lsSet('kakera.draft', null);
+  if (capQ) { qOff++; aiQ = null; }
+  capQ = ''; capTy = '';
+  renderCap(); renderAll();
+  toast(first ? '今日のひとかけら、しまったよ。' : 'ひとかけら、ふえたよ。');
+}
+function reread() {
+  const today = dk(), ps = pieces().filter(p => dk(new Date(p.c)) !== today && p.tx.trim());
+  const box = $('#rr'); box.hidden = false;
+  if (!ps.length) { rrId = ''; box.innerHTML = '<p class="lead">読み返せるかけらは、まだありません。明日の自分が、今日のかけらを読めるように。</p>'; return; }
+  const pool = ps.length > 1 ? ps.filter(p => p.id !== rrId) : ps;
+  const p = pool[Math.floor(Math.random() * pool.length)]; rrId = p.id;
+  box.innerHTML = `<p>${esc(p.tx)}</p><div class="mt"><span class="ty">${TY[p.ty] || 'メモ'}</span><span>${md(dk(new Date(p.c)))}に書いた</span><button class="btn q sp" type="button" data-act="openRR">開く</button></div>`;
+  $('#rrb').textContent = 'ほかのかけらを読む';
+}
+let askCtl = null;
+async function askClaude() {
+  if (!sampleFn || asking) return;
+  askCtl = new AbortController(); asking = true; $('#askq').disabled = true; renderQ();
+  const s = story(), ps = pieces().slice(0, 8);
+  const prompt = [
+    'あなたは、二次創作の小説を書こうとしている人のそばにいる、静かな編集者です。',
+    'その人は書きたい気持ちがあるのに、なかなか書き始められずにいます。',
+    '下の情報を読んで、その人が「ひとかけら」（一行のセリフ、情景、しぐさ、気持ち、解釈のどれか）を書き出したくなる問いを、日本語でひとつだけ作ってください。',
+    '',
+    '守ること：',
+    '- 文章を代わりに書かない。問いだけを返す。',
+    '- 40字前後。やわらかい話し言葉で。',
+    '- 原作の設定を断定しない。その人の解釈を引き出す形にする。',
+    '- 最近のかけらに出てきたものをひとつ拾って、深める問いだとなお良い。',
+    '- 前置き・説明・かぎかっこは付けず、問いの一文だけを返す。',
+    '',
+    '原作：' + (s.wk || '（未記入）'),
+    '中心の人物：' + (s.a || '（未記入）'),
+    '相手：' + (s.b || '（なし）'),
+    'この物語で書きたいこと：' + (s.co || '（未記入）'),
+    '残したい気持ち：' + (s.fe || '（未記入）'),
+    '最近のかけら（新しい順）：',
+    ps.length ? ps.map(p => `- [${TY[p.ty] || 'メモ'}] ${p.tx.replace(/\s+/g, ' ').slice(0, 120)}`).join('\n') : '（まだなし）'
+  ].join('\n');
+  try {
+    const r = await sampleFn(prompt, {modelTier: 'quick', cache: false, signal: askCtl.signal});
+    let t = (String((r && r.text) || '').split('\n').map(x => x.trim()).filter(Boolean)[0] || '').replace(/^[-・\s]+/, '').replace(/^[「『"“]+|[」』"”]+$/g, '').slice(0, 90);
+    if (!t) throw {code: 'empty_completion'};
+    aiQ = {ty: 'read', text: t};
+  } catch (e) {
+    const c = e && e.code;
+    if (BLOCKED.has(c)) { sampleFn = null; $('#askq').hidden = $('#askn').hidden = true; toast('この画面ではClaudeに問いを頼めないみたい。いつもの問いでいこう。'); }
+    else if (c !== 'cancelled') toast(c === 'rate_limited' ? 'いまは混みあっているみたい。少し時間をおいてね。' : c === 'session_expired' ? 'ログインし直すと使えるよ。' : 'うまく届かなかった。もう一度押してみて。');
+  } finally { asking = false; $('#askq').disabled = false; renderQ(); }
+}
+
+/* ---------- pieces & scenes ---------- */
+function renderPieces() {
+  const ps = pieces(), q = $('#pq').value.trim();
+  let list = ps;
+  if (pf === 'star') list = list.filter(p => p.st);
+  else if (pf === 'loose') list = list.filter(p => !linked(p));
+  else if (pf !== 'all') list = list.filter(p => p.ty === pf);
+  if (q) list = list.filter(p => (p.tx + '\n' + p.q).includes(q));
+  $('#pcount').textContent = ps.length ? `${nf(ps.length)}個・${nf(ps.reduce((a, p) => a + cnt(p.tx), 0))}字` : '';
+  $('#pf').innerHTML = [['all', 'すべて'], ['star', '★ 書きたい'], ['loose', 'シーン未配置'], ...TYPES].map(([k, l]) => `<button type="button" class="chip" data-act="pf" data-k="${k}" aria-pressed="${pf === k}">${l}</button>`).join('');
+  if (!ps.length) {
+    $('#plist').innerHTML = '<div class="empty">まだかけらはありません。今日タブで、一言からどうぞ。<br>こんなふうに溜まっていきます（見本です）：</div>' + SAMPLES.map(([t, x]) => `<article class="it sample"><span class="tx">${esc(x)}</span><div class="mt"><span class="ty">${TY[t]}</span><span>見本</span></div></article>`).join('');
+    return;
+  }
+  if (!list.length) { $('#plist').innerHTML = '<div class="empty">この条件のかけらはありません。</div>'; return; }
+  $('#plist').innerHTML = list.map(p => {
+    const sc = linked(p) ? (docs[p.sc].ti || '無題のシーン') : '';
+    return `<article class="it"><button type="button" class="itb" data-act="openP" data-id="${esc(p.id)}">${p.q ? `<span class="iq">問い：${esc(p.q)}</span>` : ''}<span class="tx">${esc(p.tx)}</span></button><div class="mt"><span class="ty">${TY[p.ty] || 'メモ'}</span><span>${md(dk(new Date(p.c)))}</span>${sc ? `<span>→「${esc(sc)}」</span>` : ''}<button type="button" class="pst" data-act="starP" data-id="${esc(p.id)}" aria-pressed="${!!p.st}" aria-label="書きたい印">${p.st ? '★' : '☆'}</button></div></article>`;
+  }).join('');
+}
+function renderScenes() {
+  const ss = scenes(), total = ss.reduce((a, s) => a + cnt(s.bo), 0);
+  $('#scount').textContent = ss.length ? `${ss.length}場面・${nf(total)}字（原稿用紙 約${(total / 400).toFixed(1)}枚）` : '';
+  if (!ss.length) { $('#slist').innerHTML = '<div class="empty">まだシーンはありません。<br>いちばん書きたい場面をひとつだけ、名前だけでも置いてみて。</div>'; return; }
+  $('#slist').innerHTML = ss.map((s, i) => {
+    const pc = all('p').filter(p => p.sc === s.id).length, ho = holesIn(s.bo);
+    return `<div class="sc"><div class="mv"><button class="ic" type="button" data-act="up" data-id="${esc(s.id)}"${i === 0 ? ' disabled' : ''} aria-label="ひとつ前へ">↑</button><button class="ic" type="button" data-act="down" data-id="${esc(s.id)}"${i === ss.length - 1 ? ' disabled' : ''} aria-label="ひとつ後ろへ">↓</button></div><button class="sb" type="button" data-act="openS" data-id="${esc(s.id)}"><h3>${esc(s.ti || '無題のシーン')}<span class="ss ${s.ss}">${SS[s.ss] || 'たね'}</span></h3>${s.su ? `<p>${esc(s.su)}</p>` : ''}<span class="mt">${nf(cnt(s.bo))}字${pc ? `・かけら${pc}` : ''}${ho ? `・【】${ho}か所` : ''}</span></button></div>`;
+  }).join('');
+}
+function move(id, dir) {
+  const ss = scenes(), i = ss.findIndex(s => s.id === id), j = i + dir;
+  if (i < 0 || j < 0 || j >= ss.length) return;
+  [ss[i], ss[j]] = [ss[j], ss[i]];
+  ss.forEach((s, k) => { if (s.o !== k) { const nb = clone(s); nb.o = k; put(s.id, nb); } });
+  renderScenes();
+}
+function newScene(extra) {
+  const id = 's_' + nid(), o = scenes().reduce((mx, s) => Math.max(mx, (s.o || 0) + 1), 0);
+  docs[id] = Object.assign({id, k: 's', sid: cur, ti: '', su: '', bo: '', ss: 'seed', o, c: Date.now(), u: Date.now()}, extra || {});
+  return id;
+}
+function newPiece() {
+  const id = 'p_' + nid();
+  docs[id] = {id, k: 'p', sid: cur, ty: 'memo', tx: '', st: false, sc: '', q: '', c: Date.now(), u: Date.now()};
+  return id;
+}
+function fromPiece(pid) {
+  const p = docs[pid]; if (!p) return;
+  const sid = newScene({ti: firstLine(p.tx), bo: p.tx.trim() + '\n', w: Date.now()});
+  put(sid, docs[sid]);
+  const np = clone(p); np.sc = sid; put(pid, np);
+  openEd('s', sid, {timer: true});
+}
+
+/* ---------- editor ---------- */
+let edT = 0;
+function grow() { const ta = $('#ebo'); ta.style.height = 'auto'; ta.style.height = Math.max(340, ta.scrollHeight + 36) + 'px'; }
+function edCount() {
+  const t = $('#ebo').value; $('#edn').textContent = nf(cnt(t)) + '字';
+  if (ed && ed.kind === 's') { const h = holesIn(t); $('#eholes').textContent = h ? `【】${h}か所` : ''; $('#etip').hidden = !h; }
+}
+function renderEty(ty) { $('#ety').innerHTML = TYPES.map(([k, l]) => `<button type="button" class="chip" data-act="ety" data-k="${k}" aria-pressed="${ty === k}">${l}</button>`).join(''); }
+function setStar(on) { const b = $('#estar'); b.setAttribute('aria-pressed', String(!!on)); b.textContent = (on ? '★' : '☆') + ' 書きたい'; }
+function renderEsc(sc) {
+  $('#esc').innerHTML = '<option value="">シーン：まだつなげない</option>' + scenes().map(s => `<option value="${esc(s.id)}"${s.id === sc ? ' selected' : ''}>→ ${esc(s.ti || '無題のシーン')}</option>`).join('') + '<option value="__new">＋ このかけらから新しいシーンを作る</option>';
+}
+function renderDrb() { if (ed && ed.kind === 's') $('#drb').textContent = `かけら（${all('p').filter(p => p.sc === ed.id).length}）`; }
+function setSeg(sel, v) { for (const b of $$(sel + ' button')) b.setAttribute('aria-pressed', String(b.dataset.v === v)); }
+function openEd(kind, id, opt) {
+  opt = opt || {};
+  const b = docs[id]; if (!b) return;
+  const text = kind === 's' ? (b.bo || '') : (b.tx || '');
+  ed = {kind, id, hw: cnt(text), isNew: !!opt.isNew};
+  $('#edk').textContent = kind === 's' ? 'シーン' : 'かけら';
+  $('#edS').hidden = kind !== 's'; $('#edP').hidden = kind !== 'p';
+  const ta = $('#ebo'); ta.value = text;
+  ta.placeholder = kind === 's' ? '本文。書きたいところからでいい。迷うところは【あとで】のままで。' : opt.timer ? '思いつくまま。消さずに、先へ。' : 'かけら';
+  if (kind === 's') { $('#eti').value = b.ti || ''; $('#esu').value = b.su || ''; setSeg('#ess', b.ss || 'seed'); }
+  else { renderEty(b.ty); setStar(b.st); renderEsc(linked(b) ? b.sc : ''); $('#eq').hidden = !b.q; $('#eq').textContent = b.q ? '問い：' + b.q : ''; }
+  $('#dr').hidden = true; $('#end').hidden = true;
+  for (const x of $$('#ed [data-armed]')) disarm(x);
+  $('#ed').hidden = false; lock(true); edCount(); renderDrb(); grow();
+  if (opt.timer) startTimer(); else stopTimer();
+  if (opt.focus === 'title') $('#eti').focus();
+  else { ta.focus({preventScroll: true}); try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {} }
+  $('#edoc').scrollTop = text.length > 300 ? $('#edoc').scrollHeight : 0;
+}
+function edInput() { edCount(); grow(); clearTimeout(edT); edT = setTimeout(edSave, 700); }
+function edSave() {
+  clearTimeout(edT);
+  if (!ed) return; const b = docs[ed.id]; if (!b) return;
+  const nb = clone(b), text = $('#ebo').value;
+  if (ed.kind === 's') { nb.ti = $('#eti').value.trim(); nb.su = $('#esu').value.trim(); if (nb.bo !== text) nb.w = Date.now(); nb.bo = text; } else nb.tx = text;
+  if (JSON.stringify(nb) === JSON.stringify(b)) return;
+  const n = cnt(text); if (n > ed.hw) { logDay(n - ed.hw); ed.hw = n; }
+  put(ed.id, nb);
+}
+function edMod(fn) { edSave(); if (!ed || !docs[ed.id]) return; const nb = clone(docs[ed.id]); fn(nb); put(ed.id, nb); }
+function edClose() {
+  if (!ed) return;
+  edSave(); stopTimer();
+  const {kind, id, isNew} = ed, b = docs[id];
+  ed = null; $('#ed').hidden = true; lock(false);
+  if (b) {
+    const empty = kind === 'p' ? !String(b.tx || '').trim() : !(b.ti || b.su || String(b.bo || '').trim());
+    if (empty && isNew) drop(id);
+    else if (empty && kind === 'p') { const copy = clone(b); drop(id); toast('空になったかけらを片づけたよ。', {label: '元に戻す', fn: () => { put(id, copy); renderAll(); }}); }
+    else if (isNew) toast(kind === 'p' ? 'かけらとして、しまったよ。' : 'シーンを足したよ。');
+  }
+  renderAll();
+}
+function insertAt(t, inner) {
+  const ta = $('#ebo'), s = ta.selectionStart ?? ta.value.length, e = ta.selectionEnd ?? s;
+  ta.setRangeText(t, s, e, 'end');
+  ta.focus({preventScroll: true});
+  if (inner) ta.setSelectionRange(s + 1, s + t.length - 1);
+  edInput();
+}
+function renderDrawer() {
+  if (!ed) return;
+  const sid = ed.id, ps = pieces(), mine = ps.filter(p => p.sc === sid);
+  const loose = ps.filter(p => !linked(p) && p.tx.trim()).sort((a, b) => (b.st ? 1 : 0) - (a.st ? 1 : 0)).slice(0, 30);
+  const item = (p, own) => `<div class="dri"><p>${p.st ? '<span class="star">★</span> ' : ''}<span class="ty">${TY[p.ty] || 'メモ'}</span>　${esc(p.tx)}</p><div class="row">${own ? `<button class="btn" type="button" data-act="ins" data-id="${esc(p.id)}">本文に入れる</button><button class="btn q" type="button" data-act="unlink" data-id="${esc(p.id)}">はずす</button>` : `<button class="btn" type="button" data-act="link" data-id="${esc(p.id)}">つなぐ</button><button class="btn q" type="button" data-act="ins" data-id="${esc(p.id)}">本文に入れる</button>`}</div></div>`;
+  $('#dr').innerHTML = '<h4>このシーンのかけら</h4>' + (mine.length ? mine.map(p => item(p, true)).join('') : '<p class="lead">まだありません。下のかけらを「つなぐ」と、ここに集まります。</p>') + (loose.length ? '<h4>まだどこにもつないでいないかけら</h4>' + loose.map(p => item(p, false)).join('') : '');
+  renderDrb();
+}
+function setLink(pid, sid) { const p = docs[pid]; if (!p) return; const np = clone(p); np.sc = sid; put(pid, np); }
+function startTimer() {
+  stopTimer();
+  tm = {end: Date.now() + 300000, dur: 300000, n0: cnt($('#ebo').value), iv: 0};
+  $('#tm').hidden = false; $('#end').hidden = true; $('#tmb').hidden = true;
+  tick(); tm.iv = setInterval(tick, 500);
+}
+function tick() {
+  if (!tm) return;
+  const left = Math.max(0, tm.end - Date.now()), s = Math.ceil(left / 1000);
+  $('#tmt').textContent = Math.floor(s / 60) + ':' + p2(s % 60);
+  $('#tmi').style.width = (100 * (1 - left / tm.dur)).toFixed(1) + '%';
+  if (left <= 0) {
+    const n = Math.max(0, cnt($('#ebo').value) - tm.n0);
+    stopTimer(); edSave();
+    $('#endt').textContent = n > 0 ? `5分たったよ。いまの5分で${nf(n)}字。ここでやめても、まだ続けてもいい。` : '5分たったよ。書けなかった時間も、物語のことを考えていた時間。ここでやめても、まだ続けてもいい。';
+    $('#end').hidden = false; $('#edoc').scrollTop = 0;
+    try { navigator.vibrate && navigator.vibrate(180); } catch (e) {}
+  }
+}
+function stopTimer() { if (tm) clearInterval(tm.iv); tm = null; $('#tm').hidden = true; $('#tmb').hidden = false; }
+function lock(on) { document.documentElement.style.overflow = on ? 'hidden' : ''; }
+
+/* ---------- scene builder ---------- */
+let bd = null;
+function openBuild() {
+  let saved = null; try { saved = JSON.parse(lsGet('kakera.bd') || 'null'); } catch (e) {}
+  bd = saved && saved.sid === cur && saved.a && Number.isInteger(saved.i) ? saved : {sid: cur, i: 0, a: {}};
+  bd.i = Math.max(0, Math.min(BSTEPS.length - 1, bd.i));
+  $('#bd').hidden = false; lock(true); renderBuild();
+}
+function renderBuild() {
+  const st = BSTEPS[bd.i], s = story(), ta = $('#bdi'), ch = $('#bdc');
+  $('#bdn').textContent = `${bd.i + 1}/${BSTEPS.length}`;
+  $('#bdq').textContent = st.q; $('#bdh').textContent = st.h;
+  if (st.choice) {
+    const opts = [String(s.a || '').trim() || '中心の人物', String(s.b || '').trim(), 'ほかの人', 'まだ決めない'].filter(Boolean);
+    ch.hidden = false; ta.hidden = true;
+    ch.innerHTML = opts.map(o => `<button type="button" class="chip" data-act="bdpov" data-v="${esc(o)}" aria-pressed="${bd.a.pov === o}">${esc(o)}</button>`).join('');
+  } else {
+    ch.hidden = true; ta.hidden = false;
+    ta.value = bd.a[st.k] || ''; ta.placeholder = st.ph || ''; ta.rows = st.k === 'mid' ? 5 : 2;
+    ta.focus({preventScroll: true});
+  }
+  $('#bdb').disabled = bd.i === 0;
+  $('#bds').hidden = !!st.choice;
+  $('#bdx').textContent = bd.i === BSTEPS.length - 1 ? '骨組みを作る' : '次へ';
+}
+function bdKeep() { const st = BSTEPS[bd.i]; if (!st.choice) bd.a[st.k] = $('#bdi').value.trim(); lsSet('kakera.bd', JSON.stringify(bd)); }
+function bdClose() { if (bd) bdKeep(); bd = null; $('#bd').hidden = true; lock(false); }
+function bdStep(d) {
+  bdKeep();
+  if (d > 0 && bd.i === BSTEPS.length - 1) return bdMake();
+  bd.i = Math.max(0, Math.min(BSTEPS.length - 1, bd.i + d)); lsSet('kakera.bd', JSON.stringify(bd)); renderBuild();
+}
+function bdMake() {
+  const a = bd.a, mid = String(a.mid || '').split('\n').map(x => x.replace(/^[・\-－*＊\s　]+/, '').trim()).filter(Boolean).slice(0, 6);
+  const lines = [];
+  if (a.first) lines.push(a.first);
+  if (a.where) lines.push(`【${a.where}】`);
+  for (const m of mid) lines.push(`【${m}】`);
+  if (a.last) lines.push(a.last);
+  if (!lines.length) lines.push('【ここに最初の一文】');
+  const pov = a.pov && a.pov !== 'まだ決めない' ? a.pov + 'の目で' : '';
+  const sid = newScene({ti: firstLine(a.one), su: [a.one, pov].filter(Boolean).join('／'), bo: lines.join('\n') + '\n', w: Date.now()});
+  put(sid, docs[sid]);
+  logDay(cnt([a.one, a.where, a.first, a.mid, a.last].filter(Boolean).join('')));
+  lsSet('kakera.bd', null); bd = null; $('#bd').hidden = true;
+  openEd('s', sid);
+  toast('骨組みができたよ。【 】をひとつずつ、文章にしていこう。');
+}
+
+/* ---------- story, export, backup ---------- */
+function fillStory() { const s = story(); for (const el of $$('[data-f]')) el.value = s[el.dataset.f] || ''; }
+let stT = 0;
+function storySave() {
+  clearTimeout(stT); stT = 0;
+  const s = docs[cur]; if (!s || !ready()) return;
+  const nb = clone(s); for (const el of $$('[data-f]')) nb[el.dataset.f] = el.value.trim();
+  if (JSON.stringify(nb) === JSON.stringify(s)) return;
+  put(cur, nb); $('#storyb').textContent = nb.ti || '無題の物語'; aiQ = null;
+}
+function storyInput() { clearTimeout(stT); stT = setTimeout(storySave, 500); }
+function renderStoryTab() {
+  const ts = stories();
+  $('#stl').innerHTML = ts.map(t => {
+    const n = all('p').filter(p => p.sid === t.id).length, ch = all('s').filter(s => s.sid === t.id).reduce((a, s) => a + cnt(s.bo), 0);
+    return `<button type="button" class="sti" data-act="pickT" data-id="${esc(t.id)}" aria-current="${t.id === cur}"><b>${esc(t.ti || '無題の物語')}</b>${t.wk ? `<small>${esc(t.wk)}</small>` : ''}<span>かけら${n}・${nf(ch)}字</span></button>`;
+  }).join('');
+  setSeg('#sep', story().sp || 'blank'); $('#fx').checked = story().fx !== false;
+  const ss = scenes().filter(s => s.bo.trim()), ch = ss.reduce((a, s) => a + cnt(s.bo), 0);
+  $('#xn').textContent = ss.length ? `${ss.length}場面・${nf(ch)}字` : 'まだ本文がありません';
+}
+const sceneText = x => { const t = x.bo.replace(/\s+$/, ''); return story().fx !== false ? tidy(t) : t; };
+function buildText() { return scenes().filter(x => x.bo.trim()).map(sceneText).join(SEP[story().sp] || SEP.blank); }
+function openReader() {
+  const s = story(), ss = scenes().filter(x => x.bo.trim()), total = ss.reduce((a, x) => a + cnt(x.bo), 0);
+  $('#rdt').textContent = s.ti || '無題の物語';
+  $('#rdn').textContent = ss.length ? `${ss.length}場面・${nf(total)}字・原稿用紙換算 約${(total / 400).toFixed(1)}枚` : '';
+  const mark = s.sp === 'np' ? '― 改ページ ―' : s.sp === 'dia' ? '◇' : '　';
+  $('#rtx').innerHTML = ss.length ? ss.map(x => esc(sceneText(x)).replace(/【[^】]*】/g, h => `<span class="hole">${h}</span>`)).join(`<span class="sep">${mark}</span>`) : '<div class="empty">まだ本文のあるシーンがありません。</div>';
+  setRm(rmode); $('#rd').hidden = false; lock(true);
+}
+function setRm(v) { rmode = v; lsSet('kakera.rm', v); setSeg('#rdm', v); $('#rtx').classList.toggle('vt', v === 'v'); }
+async function copyText(t, ok) {
+  try { await navigator.clipboard.writeText(t); toast(ok); return; } catch (e) {}
+  try {
+    const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); const done = document.execCommand('copy'); ta.remove();
+    if (done) { toast(ok); return; }
+  } catch (e) {}
+  toast('コピーできなかった。通し読みの画面から選んでコピーしてね。');
+}
+async function saveFile(name, data) {
+  if (!dl) return;
+  try { await dl.save({filename: name, data}); toast('保存したよ。'); }
+  catch (e) {
+    const c = e && e.code;
+    if (c === 'declined') return;
+    if (c === 'rate_limited') return toast('少し待ってから、もう一度押してね。');
+    if (c === 'host_unavailable' || c === 'unavailable' || BLOCKED.has(c) || c === 'not_granted') { dl = null; $('#savetxt').hidden = $('#bksave').hidden = true; }
+    toast('この画面ではファイルにできなかった。コピーを使ってね。');
+  }
+}
+const backup = () => JSON.stringify({app: 'kakera', v: 1, at: new Date().toISOString(), docs});
+const safeName = s => (s || '無題の物語').replace(/[\\/:*?"<>|\r\n]/g, '').trim().slice(0, 60) || '無題の物語';
+async function importFile(f) { let t = ''; try { t = await f.text(); } catch (e) {} return importText(t); }
+function importText(text) {
+  try {
+    const data = JSON.parse(String(text || '').trim()), src = data && data.docs;
+    if (!src || typeof src !== 'object') throw 0;
+    let n = 0, valid = 0;
+    for (const [id, b] of Object.entries(src)) {
+      if (id === 'meta') continue;
+      const c = clean(id, b); if (!c) continue; valid++;
+      const ex = docs[id];
+      if (c.k === 'c' && ex) { for (const [k, v] of Object.entries(ex.d || {})) { const w = c.d[k]; c.d[k] = w ? [Math.max(w[0], v[0]), Math.max(w[1], v[1])] : v; } put(id, c); n++; }
+      else if (!ex || (c.u || 0) > (ex.u || 0)) { put(id, c); n++; }
+    }
+    if (!valid) throw 0;
+    const blank = t => !t || (!t.ti && !t.co && !t.qs && !all('p').some(p => p.sid === t.id) && !all('s').some(x => x.sid === t.id));
+    const other = stories().find(t => t.id !== cur && !blank(t));
+    if (other && blank(docs[cur])) { if (docs[cur]) drop(cur); cur = other.id; put('meta', {k: 'm', cur}); }
+    else if (!docs[cur]) { cur = stories()[0].id; put('meta', {k: 'm', cur}); }
+    fillStory(); renderAll();
+    toast(n ? `${n}件を読み込んだよ。` : '新しく足すものは、なかったよ。');
+    return true;
+  } catch (e) { toast('読み込めなかった。かけら帖のバックアップを、まるごと貼り付けたか確かめてね。'); return false; }
+}
+function pickStory(id) {
+  if (stT) storySave();
+  cur = id; put('meta', {k: 'm', cur});
+  capQ = ''; aiQ = null; qOff = 0; sheetPage = null; $('#rr').hidden = true;
+  fillStory(); renderCap(); renderAll();
+}
+
+/* ---------- ui plumbing ---------- */
+let toastT = 0;
+function toast(msg, act) {
+  const el = $('#toast'), b = $('#toastb');
+  $('#toastt').textContent = msg;
+  b.hidden = !act; el.classList.toggle('act', !!act);
+  if (act) { b.textContent = act.label; b.onclick = () => { el.classList.remove('show'); act.fn(); }; }
+  el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), act ? 6500 : 2800);
+}
+let armT = 0;
+function disarm(b) { b.removeAttribute('data-armed'); if (b.dataset.l0) b.textContent = b.dataset.l0; }
+function arm(b, label, fn) {
+  if (b.dataset.armed) { clearTimeout(armT); disarm(b); fn(); return; }
+  b.dataset.l0 = b.dataset.l0 || b.textContent; b.dataset.armed = '1'; b.textContent = label;
+  clearTimeout(armT); armT = setTimeout(() => disarm(b), 4000);
+}
+function showTab(t) {
+  tab = t;
+  for (const v of $$('[data-view]')) v.hidden = v.dataset.view !== t;
+  for (const b of $$('.tabs button')) b.setAttribute('aria-current', b.dataset.tab === t ? 'page' : 'false');
+  window.scrollTo(0, 0);
+  renderAll();
+}
+function renderAll() {
+  $('#storyb').textContent = story().ti || '無題の物語';
+  if (tab === 'today') renderToday();
+  else if (tab === 'pieces') renderPieces();
+  else if (tab === 'scenes') renderScenes();
+  else renderStoryTab();
+  setSync();
+}
+
+const acts = {
+  tab: b => showTab(b.dataset.tab),
+  build: () => openBuild(),
+  bdclose: () => bdClose(),
+  bdback: () => bdStep(-1),
+  bdskip: () => bdStep(1),
+  bdnext: () => bdStep(1),
+  bdpov: b => { bd.a.pov = b.dataset.v; bdStep(1); },
+  paste: () => { $('#psi').value = ''; $('#ps').hidden = false; lock(true); $('#psi').focus(); },
+  psclose: () => { $('#ps').hidden = true; lock(false); },
+  psgo: () => { if (importText($('#psi').value)) { $('#ps').hidden = true; lock(false); } },
+  hintoff: () => { lsSet('kakera.hint', 'off'); note(''); },
+  gocore: () => { showTab('story'); const el = $('#s-co'); el.focus({preventScroll: true}); el.scrollIntoView({block: 'center'}); },
+  retry: () => { note(''); loadDb(0); },
+  capty: b => { capTy = capTy === b.dataset.k ? '' : b.dataset.k; renderCap(); },
+  clearq: () => { capQ = ''; renderCap(); },
+  cap: () => saveCap(),
+  ans: () => { const q = curQ(); capQ = q.text; capTy = q.ty; renderCap(); $('#cap').focus({preventScroll: true}); $('#capc').scrollIntoView({behavior: smooth(), block: 'start'}); },
+  nextq: () => { aiQ = null; qOff++; renderQ(); },
+  askq: () => askClaude(),
+  goLast: b => openEd('s', b.dataset.id, {timer: true}),
+  goStar: b => fromPiece(b.dataset.id),
+  goFree: () => openEd('p', newPiece(), {timer: true, isNew: true}),
+  goNew: () => openEd('s', newScene(), {timer: true, isNew: true}),
+  reread: () => reread(),
+  openRR: () => { if (docs[rrId]) openEd('p', rrId); },
+  pgPrev: () => { const {pages} = sheetData(); sheetPage = Math.max(0, (sheetPage == null ? pages - 1 : sheetPage) - 1); drawSheet(); },
+  pgNext: () => { const {pages} = sheetData(); const n = (sheetPage == null ? pages - 1 : sheetPage) + 1; sheetPage = n >= pages - 1 ? null : n; drawSheet(); },
+  pf: b => { pf = b.dataset.k; renderPieces(); },
+  starP: b => { const p = docs[b.dataset.id]; if (!p) return; const np = clone(p); np.st = !np.st; put(p.id, np); renderPieces(); },
+  openP: b => openEd('p', b.dataset.id),
+  openS: b => openEd('s', b.dataset.id),
+  newP: () => openEd('p', newPiece(), {isNew: true}),
+  newS: () => openEd('s', newScene(), {isNew: true, focus: 'title'}),
+  up: b => move(b.dataset.id, -1),
+  down: b => move(b.dataset.id, 1),
+  read: () => openReader(),
+  rdclose: () => { $('#rd').hidden = true; lock(false); },
+  rm: b => setRm(b.dataset.v),
+  edclose: () => edClose(),
+  tmr: () => startTimer(),
+  tmstop: () => stopTimer(),
+  more5: () => startTimer(),
+  keep: () => { $('#end').hidden = true; $('#ebo').focus(); },
+  hole: () => insertAt('【あとで】', true),
+  drawer: () => { const d = $('#dr'); d.hidden = !d.hidden; if (!d.hidden) renderDrawer(); },
+  ins: b => { const p = docs[b.dataset.id]; if (!p || !ed) return; insertAt(p.tx.trim() + '\n'); if (p.sc !== ed.id) setLink(p.id, ed.id); renderDrawer(); toast('本文に入れたよ。'); },
+  link: b => { if (!ed) return; setLink(b.dataset.id, ed.id); renderDrawer(); },
+  unlink: b => { setLink(b.dataset.id, ''); renderDrawer(); },
+  ety: b => { const k = b.dataset.k; edMod(nb => { nb.ty = k; }); renderEty(k); },
+  estar: () => { let on = false; edMod(nb => { nb.st = !nb.st; on = nb.st; }); setStar(on); },
+  ess: b => { const v = b.dataset.v; edMod(nb => { nb.ss = v; }); setSeg('#ess', v); },
+  edDel: b => arm(b, 'もう一度押すと削除', () => {
+    if (!ed) return;
+    clearTimeout(edT); stopTimer();
+    const {kind, id} = ed, copy = docs[id] ? clone(docs[id]) : null;
+    ed = null; $('#ed').hidden = true; lock(false); drop(id); renderAll();
+    if (copy) toast(kind === 's' ? 'シーンを削除したよ。' : 'かけらを削除したよ。', {label: '元に戻す', fn: () => { put(id, copy); renderAll(); }});
+  }),
+  sep: b => { const s = docs[cur]; if (!s) return; const nb = clone(s); nb.sp = b.dataset.v; put(cur, nb); setSeg('#sep', nb.sp); },
+  copy: () => { const t = buildText(); if (!t) return toast('まだ本文がないよ。シーンに書くと、ここから出せる。'); copyText(t, '本文をコピーしたよ。'); },
+  savetxt: () => { const t = buildText(); if (!t) return toast('まだ本文がないよ。'); saveFile(safeName(story().ti) + '.txt', t); },
+  bksave: () => saveFile(`kakera-backup-${dk()}.json`, backup()),
+  bkcopy: () => copyText(backup(), 'バックアップをコピーしたよ。メモ帳などに貼っておけば安心。'),
+  pickT: b => { if (b.dataset.id === cur) return; pickStory(b.dataset.id); toast(`「${story().ti || '無題の物語'}」にきりかえたよ。`); },
+  newT: () => { const id = 't_' + nid(); put(id, newStoryBody()); pickStory(id); const el = $('#s-ti'); el.focus({preventScroll: true}); el.scrollIntoView({block: 'center'}); toast('新しい物語をはじめたよ。'); },
+  delT: b => arm(b, 'もう一度押すと、かけらとシーンごと削除', () => {
+    const sid = cur, gone = [docs[sid], ...all('p').filter(p => p.sid === sid), ...all('s').filter(s => s.sid === sid)].filter(Boolean).map(clone);
+    for (const x of gone) drop(x.id);
+    let ts = stories(), auto = '';
+    if (!ts.length) { auto = 't_' + nid(); put(auto, newStoryBody()); ts = stories(); }
+    pickStory(ts[0].id);
+    toast('物語を削除したよ。', {label: '元に戻す', fn: () => {
+      for (const x of gone) put(x.id, x);
+      if (auto && docs[auto] && !docs[auto].ti && !all('p').some(p => p.sid === auto)) drop(auto);
+      pickStory(sid);
+    }});
+  })
+};
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const a = b.dataset.act, fn = acts[a]; if (!fn) return;
+  if (NEED.has(a) && !ready()) { toast(mode === 'error' ? '保存先につながっていないので、いまは保存できないよ。' : 'ひらくまで、少しだけ待ってね。'); return; }
+  fn(b);
+});
+$('#cap').addEventListener('input', e => lsSet('kakera.draft', e.target.value || null));
+$('#cap').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && ready()) { e.preventDefault(); saveCap(); } });
+$('#pq').addEventListener('input', renderPieces);
+for (const el of $$('[data-f]')) el.addEventListener('input', storyInput);
+for (const s of ['#ebo', '#eti', '#esu']) $(s).addEventListener('input', edInput);
+$('#esc').addEventListener('change', e => {
+  if (!ed) return; const v = e.target.value;
+  if (v === '__new') {
+    edSave(); const p = docs[ed.id]; if (!p) return;
+    const sid = newScene({ti: firstLine(p.tx)}); put(sid, docs[sid]);
+    edMod(nb => { nb.sc = sid; }); renderEsc(sid); toast(`シーン「${docs[sid].ti || '無題のシーン'}」を作ったよ。`);
+  } else edMod(nb => { nb.sc = v; });
+});
+$('#bkin').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return; if (!ready()) return toast('ひらくまで、少しだけ待ってね。'); importFile(f); });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (!$('#ed').hidden) edClose();
+  else if (!$('#bd').hidden) bdClose();
+  else if (!$('#ps').hidden) { $('#ps').hidden = true; lock(false); }
+  else if (!$('#rd').hidden) { $('#rd').hidden = true; lock(false); }
+});
+$('#fx').addEventListener('change', e => { const s = docs[cur]; if (!s || !ready()) return; const nb = clone(s); nb.fx = e.target.checked; put(cur, nb); });
+const flushAll = () => { edSave(); if (stT) storySave(); if (mode === 'local' && lsT) saveLocalNow(); };
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushAll(); });
+window.addEventListener('pagehide', flushAll);
+if (matchMedia('(pointer: coarse)').matches) {
+  const typing = el => el && el.matches && el.matches('textarea, input:not([type=file])');
+  document.addEventListener('focusin', e => { if (typing(e.target)) document.body.classList.add('typing'); });
+  document.addEventListener('focusout', () => setTimeout(() => { if (!typing(document.activeElement)) document.body.classList.remove('typing'); }, 60));
+}
+
+if (window.KAKERA_PWA && !window.claude && 'serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
+const hot = window.claude && window.claude.hot;
+try { hot && hot.snapshot && hot.snapshot(() => ({tab})); } catch (e) {}
+const start = d => {
+  if (d && ['today', 'pieces', 'scenes', 'story'].includes(d.tab)) tab = d.tab;
+  const draft = lsGet('kakera.draft'); if (draft) $('#cap').value = draft;
+  renderCap(); showTab(tab); boot();
+};
+if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+}
+</script>
+<script>
+/* ===== トロワ自動バックアップ (GitHub) =====
+   記録が変わるたび、非公開リポジトリへ自動保存する。
+   鍵(トークン)はこの端末のブラウザ内にだけ保存される。 */
+(function () {
+  "use strict";
+  var CFG = {"app": "kakera", "file": "kakera.json", "primary": "kakera.v1", "keys": ["kakera.v1"], "anchor": "#tb-mount", "insert": "append"};
+  var OWNER = "Pollux185461";
+  var TOKEN_KEY = "trowa_backup_token";
+  var REPO_KEY = "trowa_backup_repo";
+  var SHA_KEY = "trowa_backup_sha_" + CFG.app;
+  var LAST_KEY = "trowa_backup_last_" + CFG.app;
+  var DEBOUNCE = window.__TB_DEBOUNCE || 4000;
+  var timer = null, dirty = false, suppress = false, busy = false;
+
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function token() { return (lsGet(TOKEN_KEY) || "").trim(); }
+  function repo() { return (lsGet(REPO_KEY) || "app-backup").trim() || "app-backup"; }
+  function apiUrl() {
+    return "https://api.github.com/repos/" + OWNER + "/" + encodeURIComponent(repo()) +
+      "/contents/" + encodeURIComponent(CFG.file);
+  }
+  function b64encode(str) {
+    var bytes = new TextEncoder().encode(str), bin = "";
+    for (var i = 0; i < bytes.length; i += 0x8000) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(bin);
+  }
+  function b64decode(b64) {
+    var bin = atob(String(b64).replace(/\s/g, ""));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function snapshot() {
+    var data = {};
+    CFG.keys.forEach(function (k) { data[k] = lsGet(k); });
+    return { app: CFG.app, savedAt: new Date().toISOString(), data: data };
+  }
+  function isEmptyData(raw) {
+    if (!raw) return true;
+    try {
+      var v = JSON.parse(raw);
+      if (Array.isArray(v)) return v.length === 0;
+      if (v && typeof v === "object") {
+        if (Array.isArray(v.recipes)) return v.recipes.length === 0;
+        if (v.meta || Object.keys(v).some(function (k) { return /^[tpsc]_/.test(k); }))
+          return !Object.keys(v).some(function (k) { return /^[ps]_/.test(k); });
+        return Object.keys(v).every(function (k) {
+          var x = v[k];
+          return x == null || (Array.isArray(x) && x.length === 0) ||
+            (typeof x === "object" && Object.keys(x).length === 0);
+        });
+      }
+      return false;
+    } catch (e) { return false; }
+  }
+  function headers() {
+    return {
+      "Authorization": "Bearer " + token(),
+      "Accept": "application/vnd.github+json",
+      "Content-Type": "application/json"
+    };
+  }
+  function setStatus(msg) {
+    var el = document.getElementById("tb-status");
+    if (el) el.textContent = msg;
+  }
+  function lastStatus() {
+    if (!token()) return "鍵が未設定だ。設定すると、記録のたびに自動で保存される。";
+    var last = lsGet(LAST_KEY);
+    return last ? "最終バックアップ：" + last : "鍵は設定済み。まだバックアップはない。";
+  }
+  function fmtTime(d) {
+    function p(n) { return (n < 10 ? "0" : "") + n; }
+    return (d.getMonth() + 1) + "/" + d.getDate() + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+
+  function putBackup(sha, isRetry) {
+    var body = {
+      message: "backup: " + CFG.app + " " + new Date().toISOString(),
+      content: b64encode(JSON.stringify(snapshot(), null, 2))
+    };
+    if (sha) body.sha = sha;
+    return fetch(apiUrl(), {
+      method: "PUT", headers: headers(), body: JSON.stringify(body), keepalive: true
+    }).then(function (res) {
+      if (res.ok) return res.json();
+      if ((res.status === 409 || res.status === 422) && !isRetry) {
+        return fetch(apiUrl(), { headers: headers() }).then(function (r2) {
+          if (!r2.ok) throw new Error("http" + r2.status);
+          return r2.json();
+        }).then(function (cur) { return putBackup(cur.sha, true); });
+      }
+      throw new Error("http" + res.status);
+    });
+  }
+
+  function backupNow(manual) {
+    if (!token()) { if (manual) setStatus(lastStatus()); return Promise.resolve(false); }
+    if (!manual && isEmptyData(lsGet(CFG.primary))) return Promise.resolve(false);
+    if (busy) { dirty = true; return Promise.resolve(false); }
+    busy = true;
+    if (manual) setStatus("バックアップしている…");
+    return putBackup(lsGet(SHA_KEY) || null, false).then(function (json) {
+      busy = false; dirty = false;
+      if (json && json.content && json.content.sha) lsSet(SHA_KEY, json.content.sha);
+      lsSet(LAST_KEY, fmtTime(new Date()));
+      setStatus(lastStatus());
+      return true;
+    }).catch(function (e) {
+      busy = false;
+      var m = String(e && e.message || e);
+      if (m === "http401" || m === "http403") setStatus("鍵が合わないみたいだ。鍵を確認してくれ。");
+      else if (m === "http404") setStatus("保存先のリポジトリが見つからない。名前を確認してくれ。");
+      else setStatus("バックアップできなかった（通信）。次の記録の時にまた試す。");
+      return false;
+    });
+  }
+
+  function schedule() {
+    if (suppress || !token()) return;
+    dirty = true;
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(function () { timer = null; backupNow(false); }, DEBOUNCE);
+  }
+
+  function fetchRemote() {
+    return fetch(apiUrl(), { headers: headers() }).then(function (res) {
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error("http" + res.status);
+      return res.json();
+    }).then(function (json) {
+      if (!json) return null;
+      return { sha: json.sha, payload: JSON.parse(b64decode(json.content)) };
+    });
+  }
+
+  function applyRestore(remote) {
+    suppress = true;
+    try {
+      CFG.keys.forEach(function (k) {
+        var v = remote.payload && remote.payload.data ? remote.payload.data[k] : null;
+        try {
+          if (v == null) localStorage.removeItem(k);
+          else localStorage.setItem(k, v);
+        } catch (e) {}
+      });
+    } finally { suppress = false; }
+    if (remote.sha) lsSet(SHA_KEY, remote.sha);
+    dirty = false;
+  }
+
+  function restoreNow() {
+    if (!token()) { setStatus(lastStatus()); return; }
+    setStatus("GitHubから読み込んでいる…");
+    fetchRemote().then(function (remote) {
+      if (!remote) { setStatus("まだバックアップがない。"); return; }
+      applyRestore(remote);
+      setStatus("復元した。画面を読み直す。");
+      setTimeout(function () { location.reload(); }, 600);
+    }).catch(function (e) {
+      var m = String(e && e.message || e);
+      if (m === "http401" || m === "http403") setStatus("鍵が合わないみたいだ。鍵を確認してくれ。");
+      else setStatus("復元できなかった（通信）。");
+    });
+  }
+
+  /* 記録の変更を見張る */
+  var origSet = Storage.prototype.setItem;
+  var origRemove = Storage.prototype.removeItem;
+  Storage.prototype.setItem = function (k, v) {
+    origSet.call(this, k, v);
+    if (CFG.keys.indexOf(k) >= 0) schedule();
+  };
+  Storage.prototype.removeItem = function (k) {
+    origRemove.call(this, k);
+    if (CFG.keys.indexOf(k) >= 0) schedule();
+  };
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden" && dirty) backupNow(false);
+  });
+  window.addEventListener("pagehide", function () { if (dirty) backupNow(false); });
+
+  /* 記録が空で、GitHubに控えがあれば自動で戻す */
+  function maybeAutoRestore() {
+    if (!token()) return;
+    if (!isEmptyData(lsGet(CFG.primary))) return;
+    try {
+      if (sessionStorage.getItem("tb_restored_" + CFG.app)) return;
+    } catch (e) {}
+    fetchRemote().then(function (remote) {
+      if (!remote || !remote.payload || !remote.payload.data) return;
+      if (isEmptyData(remote.payload.data[CFG.primary])) return;
+      try { sessionStorage.setItem("tb_restored_" + CFG.app, "1"); } catch (e) {}
+      applyRestore(remote);
+      location.reload();
+    }).catch(function () {});
+  }
+
+  /* 設定UI */
+  function buildBlock() {
+    var wrap = document.createElement("div");
+    wrap.id = "tb-block";
+    wrap.style.cssText = "margin-top:18px;padding-top:14px;border-top:1px dashed rgba(120,130,135,.45);font-size:12px;line-height:1.7;";
+    wrap.innerHTML =
+      '<div style="font-weight:600;margin-bottom:4px;">自動バックアップ（GitHub）</div>' +
+      '<div style="opacity:.75;margin-bottom:8px;">記録が変わるたび、非公開リポジトリへ自動保存する。鍵はこの端末の中にだけ保存される。</div>' +
+      '<input id="tb-token" type="password" autocomplete="off" placeholder="鍵（トークン）を貼り付ける" ' +
+      'style="width:100%;box-sizing:border-box;padding:8px 10px;margin-bottom:6px;border:1px solid rgba(120,130,135,.5);border-radius:8px;background:transparent;color:inherit;font-size:12px;">' +
+      '<input id="tb-repo" type="text" autocomplete="off" placeholder="保存先リポジトリ名" ' +
+      'style="width:100%;box-sizing:border-box;padding:8px 10px;margin-bottom:8px;border:1px solid rgba(120,130,135,.5);border-radius:8px;background:transparent;color:inherit;font-size:12px;">' +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
+      '<button id="tb-save" type="button" style="padding:8px 14px;border:1px solid rgba(120,130,135,.5);border-radius:8px;background:transparent;color:inherit;font-size:12px;cursor:pointer;">鍵を保存して今すぐバックアップ</button>' +
+      '<button id="tb-restore" type="button" style="padding:8px 14px;border:1px solid rgba(120,130,135,.5);border-radius:8px;background:transparent;color:inherit;font-size:12px;cursor:pointer;">GitHubから復元</button>' +
+      '</div>' +
+      '<div id="tb-status" style="margin-top:8px;opacity:.8;"></div>';
+    return wrap;
+  }
+  function wireBlock() {
+    var t = document.getElementById("tb-token");
+    var r = document.getElementById("tb-repo");
+    if (!t || t.dataset.tbWired) return;
+    t.dataset.tbWired = "1";
+    t.value = token();
+    r.value = repo();
+    setStatus(lastStatus());
+    document.getElementById("tb-save").addEventListener("click", function () {
+      lsSet(TOKEN_KEY, t.value.trim());
+      lsSet(REPO_KEY, r.value.trim() || "app-backup");
+      try { sessionStorage.removeItem("tb_restored_" + CFG.app); } catch (e) {}
+      if (isEmptyData(lsGet(CFG.primary))) {
+        /* 空のまま上書きしない。まず控えがあれば戻す */
+        fetchRemote().then(function (remote) {
+          if (remote && remote.payload && remote.payload.data &&
+              !isEmptyData(remote.payload.data[CFG.primary])) {
+            applyRestore(remote);
+            setStatus("控えがあったから復元した。画面を読み直す。");
+            setTimeout(function () { location.reload(); }, 600);
+          } else {
+            backupNow(true);
+          }
+        }).catch(function () { backupNow(true); });
+      } else {
+        backupNow(true);
+      }
+    });
+    document.getElementById("tb-restore").addEventListener("click", function () {
+      if (confirm("GitHubの控えで、今の記録を上書きする。いいか？")) restoreNow();
+    });
+  }
+  function insertBlock() {
+    if (document.getElementById("tb-block")) { wireBlock(); return true; }
+    var anchor = null;
+    if (CFG.anchorText) {
+      var els = document.querySelectorAll(CFG.anchor || "*");
+      for (var i = 0; i < els.length; i++) {
+        if (els[i].textContent && els[i].textContent.indexOf(CFG.anchorText) >= 0) { anchor = els[i]; break; }
+      }
+      if (!anchor) return false;
+      anchor.parentNode.insertBefore(buildBlock(), anchor);
+    } else {
+      anchor = CFG.anchor && document.querySelector(CFG.anchor);
+      if (!anchor) return false;
+      if (CFG.insert === "append") anchor.appendChild(buildBlock());
+      else anchor.parentNode.insertBefore(buildBlock(), anchor.nextSibling);
+    }
+    wireBlock();
+    return true;
+  }
+  function init() {
+    insertBlock();
+    if (CFG.observe) {
+      var obs = new MutationObserver(function () { insertBlock(); });
+      obs.observe(document.body, { childList: true, subtree: true });
+    }
+    maybeAutoRestore();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+
+</script>
+</body>
+</html>
