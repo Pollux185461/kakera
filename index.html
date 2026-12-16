@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-paper="cream">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>かけら帖</title>
+<script>try { var p = localStorage.getItem('kakera.paper'); if (p === 'white' || p === 'black') document.documentElement.setAttribute('data-paper', p); } catch (e) {}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -26,6 +27,9 @@
 :root{color-scheme:light dark;--bg:light-dark(#f4eedd,#0a181c);--card:light-dark(#faf6ea,#0f2227);--ink:light-dark(#26292a,#e3eded);--mute:light-dark(#6a6556,#97aeb1);--teal:light-dark(#185461,#62b4be);--band:light-dark(#185461,#123f48);--rule:light-dark(#e2d8c1,#24474f);--tint:light-dark(#efe7d2,#132d33);--shu:light-dark(#c63f25,#ff7c60);--on:light-dark(#faf6ea,#0a181c);--grid:light-dark(rgba(125,110,80,.17),rgba(98,180,190,.05));--mi:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sa:"Avenir Next","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
+:root[data-paper=cream]{color-scheme:light}
+:root[data-paper=white]{color-scheme:light;--bg:#ffffff;--card:#ffffff;--ink:#1c2326;--mute:#58676b;--teal:#185461;--band:#185461;--rule:#dce5e7;--tint:#eef4f5;--shu:#c63f25;--on:#ffffff;--grid:rgba(24,84,97,.075)}
+:root[data-paper=black]{color-scheme:dark;--bg:#0e1011;--card:#16191b;--ink:#e6eaea;--mute:#9ba6a9;--teal:#62b4be;--band:#123f48;--rule:#2c3438;--tint:#1d2427;--shu:#ff7c60;--on:#0e1011;--grid:rgba(255,255,255,.05)}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:5mm 5mm;color:var(--ink);font:16px/1.6 var(--sa);overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
@@ -68,7 +72,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .btn.wr{white-space:normal;text-align:left;justify-content:flex-start;line-height:1.5;padding-block:8px}
 .btn:disabled{opacity:.45;cursor:default}
 .btn:active:not(:disabled),.chip:active{transform:translateY(1px)}
-:is(.btn,.chip,.ic,.itb,.sb,.sti,.pst,.tabs button,.seg button,.storyb,summary):focus-visible,:is(input,select):focus-visible{outline:3px solid color-mix(in srgb,var(--shu) 60%,transparent);outline-offset:2px}
+:is(.btn,.chip,.ic,.itb,.sb,.sti,.pst,.paper,.tabs button,.seg button,.storyb,summary):focus-visible,:is(input,select):focus-visible{outline:3px solid color-mix(in srgb,var(--shu) 60%,transparent);outline-offset:2px}
 .qsrc{margin:0 0 2px;font-size:13px;color:var(--shu);font-weight:600}
 .qq{margin:0 0 4px;font:600 21px/1.65 var(--mi);text-wrap:pretty}
 .go{display:grid;gap:8px}
@@ -138,6 +142,14 @@ textarea.inp{min-height:80px;resize:vertical;line-height:1.75}
 .sti small{grid-column:1;font-size:13px;color:var(--mute)}
 .sti span{grid-row:1/span 2;grid-column:2;font-size:13px;color:var(--mute);white-space:nowrap}
 .vis{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.papers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.paper{display:grid;gap:6px;justify-items:center;padding:0;border:0;background:transparent;font-size:14px;font-weight:600;color:var(--ink)}
+.sw{display:block;width:100%;height:60px;border-radius:12px;border:1px solid rgba(120,120,110,.35);background-size:5mm 5mm}
+.sw.cream{background-color:#f4eedd;background-image:linear-gradient(rgba(125,110,80,.17) 1px,transparent 1px),linear-gradient(90deg,rgba(125,110,80,.17) 1px,transparent 1px)}
+.sw.white{background-color:#ffffff;background-image:linear-gradient(rgba(24,84,97,.075) 1px,transparent 1px),linear-gradient(90deg,rgba(24,84,97,.075) 1px,transparent 1px)}
+.sw.black{background-color:#0e1011;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px)}
+.paper[aria-pressed=true] .sw{box-shadow:0 0 0 3px var(--teal)}
+.paper[aria-pressed=true]{color:var(--teal)}
 details.help{margin:14px 0 28px;padding:0 16px;border:1px solid var(--rule);border-radius:16px;background:var(--card)}
 details.help summary{display:flex;align-items:center;min-height:52px;font:600 17px var(--mi);cursor:pointer}
 details.help ol{margin:0 0 8px;padding-left:1.3em;font:15px/1.9 var(--mi)}
@@ -285,6 +297,15 @@ details.help ul{margin:0 0 14px;padding-left:1.2em;font:15px/1.9 var(--mi)}
 
 <section id="v-story" data-view="story" hidden>
   <div class="vh"><h2>物語</h2></div>
+  <div class="card">
+    <div class="hd"><h2>紙の色</h2></div>
+    <div class="papers" id="papers" role="group" aria-label="紙の色">
+      <button type="button" class="paper" data-act="paper" data-v="cream" aria-pressed="true"><i class="sw cream"></i>クリーム</button>
+      <button type="button" class="paper" data-act="paper" data-v="white" aria-pressed="false"><i class="sw white"></i>白</button>
+      <button type="button" class="paper" data-act="paper" data-v="black" aria-pressed="false"><i class="sw black"></i>黒</button>
+    </div>
+    <p class="lead" style="margin-top:10px">スマホのダークモードとは関係なく、ここで選んだ色のままになります。</p>
+  </div>
   <div class="card">
     <div class="f"><label for="s-ti">タイトル（仮でいい）</label><input class="inp mi" id="s-ti" data-f="ti" placeholder="無題の物語" autocomplete="off"></div>
     <div class="f"><label for="s-wk">原作</label><input class="inp" id="s-wk" data-f="wk" placeholder="作品名" autocomplete="off"></div>
@@ -962,6 +983,13 @@ function tick() {
 }
 function stopTimer() { if (tm) clearInterval(tm.iv); tm = null; $('#tm').hidden = true; $('#tmb').hidden = false; }
 function lock(on) { document.documentElement.style.overflow = on ? 'hidden' : ''; }
+function setPaper(v, save) {
+  if (!['cream', 'white', 'black'].includes(v)) v = 'cream';
+  document.documentElement.setAttribute('data-paper', v);
+  for (const b of $$('#papers .paper')) b.setAttribute('aria-pressed', String(b.dataset.v === v));
+  const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.setAttribute('content', v === 'black' ? '#123f48' : '#185461');
+  if (save) { lsSet('kakera.paper', v); toast(v === 'black' ? '黒い紙にしたよ。' : v === 'white' ? '白い紙にしたよ。' : 'クリーム色の紙にしたよ。'); }
+}
 
 /* ---------- scene builder ---------- */
 let bd = null;
@@ -1140,6 +1168,7 @@ const acts = {
   psclose: () => { $('#ps').hidden = true; lock(false); },
   psgo: () => { if (importText($('#psi').value)) { $('#ps').hidden = true; lock(false); } },
   hintoff: () => { lsSet('kakera.hint', 'off'); note(''); },
+  paper: b => setPaper(b.dataset.v, true),
   gocore: () => { showTab('story'); const el = $('#s-co'); el.focus({preventScroll: true}); el.scrollIntoView({block: 'center'}); },
   retry: () => { note(''); loadDb(0); },
   capty: b => { capTy = capTy === b.dataset.k ? '' : b.dataset.k; renderCap(); },
@@ -1253,6 +1282,7 @@ try { hot && hot.snapshot && hot.snapshot(() => ({tab})); } catch (e) {}
 const start = d => {
   if (d && ['today', 'pieces', 'scenes', 'story'].includes(d.tab)) tab = d.tab;
   const draft = lsGet('kakera.draft'); if (draft) $('#cap').value = draft;
+  setPaper(document.documentElement.getAttribute('data-paper'));
   renderCap(); showTab(tab); boot();
 };
 if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
