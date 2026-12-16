@@ -1301,6 +1301,8 @@ if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
   var SHA_KEY = "trowa_backup_sha_" + CFG.app;
   var LAST_KEY = "trowa_backup_last_" + CFG.app;
   var DEBOUNCE = window.__TB_DEBOUNCE || 4000;
+  var PENDING_KEY = "trowa_backup_pending_" + CFG.app; // "0" = 全部送り終えた
+  var changes = 0, touched = false, later = false;
   var timer = null, dirty = false, suppress = false, busy = false;
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -1368,18 +1370,102 @@ if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
     return (d.getMonth() + 1) + "/" + d.getDate() + " " + p(d.getHours()) + ":" + p(d.getMinutes());
   }
 
+  /* ----- 前の控えと足し合わせる -----
+     Cookieが消えたあと、何か書いてから鍵を入れ直しても、前の控えを上書きしないため。
+     どちらの側の記録も消さない。記録の形はアプリごとに違うから、ここだけアプリごとに書いてある。 */
+  function list(v) { return Array.isArray(v) ? v : []; }
+  var MERGE = {
+    /* かけら・シーン・物語：同じものは新しい方、片方にしかないものは両方残す */
+    "kakera.v1": function (mine, theirs) {
+      var out = {};
+      [theirs, mine].forEach(function (src) {
+        Object.keys(src).forEach(function (id) {
+          var b = src[id], cur = out[id];
+          if (!b) return;
+          if (cur && b.k === "c") {
+            // 書いた日の記録は、日ごとに多い方
+            var d = {};
+            [cur.d || {}, b.d || {}].forEach(function (days) {
+              Object.keys(days).forEach(function (k) {
+                var v = days[k], w = d[k];
+                d[k] = w ? [Math.max(w[0], v[0]), Math.max(w[1], v[1])] : v;
+              });
+            });
+            out[id] = { k: "c", d: d, id: id, u: Math.max(cur.u || 0, b.u || 0) };
+          } else if (!cur || (b.u || 0) > (cur.u || 0)) out[id] = b;
+        });
+      });
+      // 開いただけで作られた、空っぽの物語は残さない
+      Object.keys(mine).forEach(function (id) {
+        var t = mine[id];
+        if (!t || t.k !== "t" || theirs[id]) return;
+        if (["ti", "wk", "a", "b", "co", "fe", "qs"].some(function (f) { return t[f]; })) return;
+        var used = Object.keys(out).some(function (x) { return out[x] && out[x].sid === id; });
+        var others = Object.keys(out).some(function (x) { return x !== id && out[x] && out[x].k === "t"; });
+        if (!used && others) delete out[id];
+      });
+      // 開くのは、前に書いていた物語の方
+      if (theirs.meta && out[theirs.meta.cur]) out.meta = theirs.meta;
+      return out;
+    }
+  };
+  function hasBackup(remote) {
+    var data = remote && remote.payload && remote.payload.data;
+    return !!data && CFG.keys.some(function (k) { return !isEmptyData(data[k]); });
+  }
+  function mergeRemote(remote) {
+    var data = remote.payload.data, before = {}, after = {};
+    CFG.keys.forEach(function (k) {
+      var mine = lsGet(k), theirs = data[k];
+      before[k] = mine;
+      if (theirs == null) return;
+      if (mine == null) after[k] = theirs;
+      else if (MERGE[k]) after[k] = JSON.stringify(MERGE[k](JSON.parse(mine), JSON.parse(theirs), remote.payload));
+    });
+    suppress = true;
+    try {
+      Object.keys(after).forEach(function (k) { localStorage.setItem(k, after[k]); });
+      localStorage.setItem(PENDING_KEY, "1");
+      localStorage.setItem(SHA_KEY, remote.sha);
+    } catch (e) {
+      // 途中で入りきらなかったら、元に戻す。控えには触らない
+      Object.keys(after).forEach(function (k) {
+        if (before[k] == null) { try { localStorage.removeItem(k); } catch (e2) {} } else lsSet(k, before[k]);
+      });
+      throw new Error("full");
+    } finally { suppress = false; }
+  }
+
+  /* この端末でまだ控えを取ったことがない時は、先に向こうの控えを見る */
+  function sendBackup(manual) {
+    var sha = lsGet(SHA_KEY);
+    if (sha) return putBackup(sha, false);
+    return fetchRemote().then(function (remote) {
+      if (!remote) return putBackup(null, true);
+      if (!hasBackup(remote)) return putBackup(remote.sha, true);
+      // 使っている途中で画面を読み直すと、書きかけが消える。その時は、次に開いた時に合わせる
+      if (!manual && touched) return "later";
+      mergeRemote(remote);
+      setTimeout(function () { location.reload(); }, manual ? 600 : 0);
+      return "merged";
+    });
+  }
+
   function putBackup(sha, isRetry) {
     var body = {
       message: "backup: " + CFG.app + " " + new Date().toISOString(),
       content: b64encode(JSON.stringify(snapshot(), null, 2))
     };
     if (sha) body.sha = sha;
+    var sending = JSON.stringify(body);
+    // keepalive（画面を閉じても送り切る）は、ブラウザの決まりで64KBまでしか送れない。
+    // 大きくなったら外す。閉じて送り切れなかった分は、次に開いた時に送り直す
     return fetch(apiUrl(), {
-      method: "PUT", headers: headers(), body: JSON.stringify(body), keepalive: true
+      method: "PUT", headers: headers(), body: sending, keepalive: sending.length < 60000
     }).then(function (res) {
       if (res.ok) return res.json();
       if ((res.status === 409 || res.status === 422) && !isRetry) {
-        return fetch(apiUrl(), { headers: headers() }).then(function (r2) {
+        return fetch(apiUrl(), { headers: headers(), cache: "no-store" }).then(function (r2) {
           if (!r2.ok) throw new Error("http" + r2.status);
           return r2.json();
         }).then(function (cur) { return putBackup(cur.sha, true); });
@@ -1392,10 +1478,16 @@ if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
     if (!token()) { if (manual) setStatus(lastStatus()); return Promise.resolve(false); }
     if (!manual && isEmptyData(lsGet(CFG.primary))) return Promise.resolve(false);
     if (busy) { dirty = true; return Promise.resolve(false); }
+    if (later && !manual) return Promise.resolve(false);
     busy = true;
+    var sentAt = changes;
     if (manual) setStatus("バックアップしている…");
-    return putBackup(lsGet(SHA_KEY) || null, false).then(function (json) {
-      busy = false; dirty = false;
+    return sendBackup(manual).then(function (json) {
+      busy = false;
+      if (json === "merged") { dirty = false; setStatus("前の控えと足し合わせた。画面を読み直す。"); return true; }
+      if (json === "later") { later = true; setStatus("前の控えを見つけた。次に開いた時に、足し合わせて残す。"); return false; }
+      // 送っている間に増えた分があれば、もう一度送る
+      if (changes === sentAt) { dirty = false; lsSet(PENDING_KEY, "0"); } else schedule();
       if (json && json.content && json.content.sha) lsSet(SHA_KEY, json.content.sha);
       lsSet(LAST_KEY, fmtTime(new Date()));
       setStatus(lastStatus());
@@ -1405,26 +1497,35 @@ if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
       var m = String(e && e.message || e);
       if (m === "http401" || m === "http403") setStatus("鍵が合わないみたいだ。鍵を確認してくれ。");
       else if (m === "http404") setStatus("保存先のリポジトリが見つからない。名前を確認してくれ。");
+      else if (m === "full") setStatus("この端末の空きが足りなくて、前の控えと足し合わせられなかった。控えはそのまま残してある。");
       else setStatus("バックアップできなかった（通信）。次の記録の時にまた試す。");
       return false;
     });
   }
 
   function schedule() {
-    if (suppress || !token()) return;
+    if (suppress) return;
+    changes += 1;
+    lsSet(PENDING_KEY, "1");
+    if (!token()) return;
     dirty = true;
     if (timer) clearTimeout(timer);
     timer = setTimeout(function () { timer = null; backupNow(false); }, DEBOUNCE);
   }
 
   function fetchRemote() {
-    return fetch(apiUrl(), { headers: headers() }).then(function (res) {
+    return fetch(apiUrl(), { headers: headers(), cache: "no-store" }).then(function (res) {
       if (res.status === 404) return null;
       if (!res.ok) throw new Error("http" + res.status);
       return res.json();
     }).then(function (json) {
       if (!json) return null;
-      return { sha: json.sha, payload: JSON.parse(b64decode(json.content)) };
+      if (json.content || !json.git_url) return { sha: json.sha, payload: JSON.parse(b64decode(json.content)) };
+      // 1MBを超えた控えは、中身が空で返ってくる。その時は、中身だけ別に受け取る
+      return fetch(json.git_url, { headers: headers() }).then(function (res) {
+        if (!res.ok) throw new Error("http" + res.status);
+        return res.json();
+      }).then(function (blob) { return { sha: json.sha, payload: JSON.parse(b64decode(blob.content)) }; });
     });
   }
 
@@ -1440,6 +1541,7 @@ if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
       });
     } finally { suppress = false; }
     if (remote.sha) lsSet(SHA_KEY, remote.sha);
+    lsSet(PENDING_KEY, "0");
     dirty = false;
   }
 
@@ -1560,6 +1662,14 @@ if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
     wireBlock();
     return true;
   }
+  /* 開いた時に、まだ送れていない分があれば送る */
+  function sendUnsent() {
+    if (!token() || isEmptyData(lsGet(CFG.primary))) return;
+    if (lsGet(PENDING_KEY) !== "0") backupNow(false);
+  }
+  ["pointerdown", "keydown", "input"].forEach(function (ev) {
+    document.addEventListener(ev, function () { touched = true; }, true);
+  });
   function init() {
     insertBlock();
     if (CFG.observe) {
@@ -1567,6 +1677,7 @@ if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
       obs.observe(document.body, { childList: true, subtree: true });
     }
     maybeAutoRestore();
+    sendUnsent();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
