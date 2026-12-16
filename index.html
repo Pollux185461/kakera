@@ -27,7 +27,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f4eedd,#0a181c);--card:light-dark(#faf6ea,#0f2227);--ink:light-dark(#26292a,#e3eded);--mute:light-dark(#6a6556,#97aeb1);--teal:light-dark(#185461,#62b4be);--band:light-dark(#185461,#123f48);--rule:light-dark(#e2d8c1,#24474f);--tint:light-dark(#efe7d2,#132d33);--shu:light-dark(#c63f25,#ff7c60);--on:light-dark(#faf6ea,#0a181c);--grid:light-dark(rgba(125,110,80,.17),rgba(98,180,190,.05));--mi:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--sa:"Avenir Next","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
-:root[data-paper=cream]{color-scheme:light}
+:root[data-paper=cream]{color-scheme:light;--teal:#37595c;--band:#37595c}
 :root[data-paper=white]{color-scheme:light;--bg:#ffffff;--card:#ffffff;--ink:#1c2326;--mute:#58676b;--teal:#185461;--band:#185461;--rule:#dce5e7;--tint:#eef4f5;--shu:#c63f25;--on:#ffffff;--grid:rgba(24,84,97,.075)}
 :root[data-paper=black]{color-scheme:dark;--bg:#0e1011;--card:#16191b;--ink:#e6eaea;--mute:#9ba6a9;--teal:#62b4be;--band:#123f48;--rule:#2c3438;--tint:#1d2427;--shu:#ff7c60;--on:#0e1011;--grid:rgba(255,255,255,.05)}
 *{box-sizing:border-box;min-width:0}
@@ -169,7 +169,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;z-index:20;height:en
 .ob .seg{border-color:rgba(255,255,255,.5)}
 .ob .seg button{color:#fff}
 .ob .seg button+button{border-left-color:rgba(255,255,255,.5)}
-.ob .seg button[aria-pressed=true]{background:#fff;color:#185461}
+.ob .seg button[aria-pressed=true]{background:#fff;color:var(--band)}
 .ob .in{max-width:760px;margin:0 auto;padding:max(6px,env(safe-area-inset-top,0px)) 10px 6px;display:flex;align-items:center;gap:8px}
 .ob .k{font:600 17px var(--mi)}
 .ob .n{margin-left:auto;font-size:14px;color:rgba(255,255,255,.85);white-space:nowrap}
@@ -987,7 +987,7 @@ function setPaper(v, save) {
   if (!['cream', 'white', 'black'].includes(v)) v = 'cream';
   document.documentElement.setAttribute('data-paper', v);
   for (const b of $$('#papers .paper')) b.setAttribute('aria-pressed', String(b.dataset.v === v));
-  const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.setAttribute('content', v === 'black' ? '#123f48' : '#185461');
+  const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.setAttribute('content', v === 'black' ? '#123f48' : v === 'white' ? '#185461' : '#37595c');
   if (save) { lsSet('kakera.paper', v); toast(v === 'black' ? '黒い紙にしたよ。' : v === 'white' ? '白い紙にしたよ。' : 'クリーム色の紙にしたよ。'); }
 }
 
